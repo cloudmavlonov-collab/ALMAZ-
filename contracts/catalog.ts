@@ -41,7 +41,7 @@ export const REGIONS: { code: string; label: LocalText }[] = [
   { code: "sea", label: { ru: "Юго-Восточная Азия", tg: "Азияи Ҷанубу-Шарқӣ" } },
 ];
 
-export type PaymentMethodId = "alif" | "dc" | "card";
+export type PaymentMethodId = "alif" | "dc" | "eskhata" | "card";
 
 export const PAYMENT_METHODS: {
   id: PaymentMethodId;
@@ -62,6 +62,14 @@ export const PAYMENT_METHODS: {
     note: {
       ru: "Оплата через приложение Dushanbe City",
       tg: "Пардохт дар барномаи Dushanbe City",
+    },
+  },
+  {
+    id: "eskhata",
+    name: "Бонки Эсхата",
+    note: {
+      ru: "Перевод через приложение Эсхата",
+      tg: "Интиқол тавассути барномаи Эсхата",
     },
   },
   {

@@ -2,6 +2,12 @@ import { z } from "zod";
 import { TRPCError } from "@trpc/server";
 import { createRouter, publicQuery } from "./middleware";
 import {
+  PAYMENT_IDS,
+  findUsersByIds,
+  getPaymentInfos,
+  savePaymentInfo,
+} from "./queries/extras";
+import {
   listAllOrders,
   updateOrderStatusById,
   findOrderByCode,
@@ -15,10 +21,12 @@ const statusEnum = z.enum([
   "cancelled",
 ]);
 
-const expectedPasscode = () => process.env.ADMIN_PASSCODE || "almaz2026";
+// No built-in default: without ADMIN_PASSCODE the panel stays locked.
+const expectedPasscode = () => process.env.ADMIN_PASSCODE ?? "";
 
 function assertAdmin(passcode: string) {
-  if (passcode !== expectedPasscode()) {
+  const expected = expectedPasscode();
+  if (!expected || passcode !== expected) {
     throw new TRPCError({ code: "UNAUTHORIZED", message: "ADMIN_WRONG_PASSCODE" });
   }
 }
@@ -36,6 +44,13 @@ export const adminRouter = createRouter({
     .query(async ({ input }) => {
       assertAdmin(input.passcode);
       const rows = await listAllOrders();
+      const customers = await findUsersByIds(
+        Array.from(new Set(rows.map((o) => o.userId).filter((v): v is string => Boolean(v)))),
+      );
+      const withCustomer = rows.map((o) => {
+        const u = customers.find((c) => c.id === o.userId);
+        return { ...o, customer: u ? { name: u.name, email: u.email } : null };
+      });
       const stats = {
         total: rows.length,
         newCount: rows.filter((o) => o.status === "new").length,
@@ -47,7 +62,7 @@ export const adminRouter = createRouter({
           .filter((o) => o.status !== "cancelled")
           .reduce((sum, o) => sum + o.total, 0),
       };
-      return { orders: rows, stats };
+      return { orders: withCustomer, stats };
     }),
 
   updateStatus: publicQuery
@@ -63,5 +78,34 @@ export const adminRouter = createRouter({
       const existing = await findOrderByCode(input.orderCode);
       if (!existing) throw new TRPCError({ code: "NOT_FOUND", message: "ORDER_NOT_FOUND" });
       return updateOrderStatusById(existing.id, input.status);
+    }),
+
+  getPayments: publicQuery
+    .input(z.object({ passcode: z.string().min(1).max(120) }))
+    .query(async ({ input }) => {
+      assertAdmin(input.passcode);
+      return getPaymentInfos();
+    }),
+
+  savePayment: publicQuery
+    .input(
+      z.object({
+        passcode: z.string().min(1).max(120),
+        method: z.enum(PAYMENT_IDS),
+        account: z.string().trim().max(160),
+        holder: z.string().trim().max(160),
+        note: z.string().trim().max(500),
+        enabled: z.boolean(),
+      }),
+    )
+    .mutation(async ({ input }) => {
+      assertAdmin(input.passcode);
+      await savePaymentInfo(input.method, {
+        account: input.account,
+        holder: input.holder,
+        note: input.note,
+        enabled: input.enabled,
+      });
+      return { ok: true as const };
     }),
 });

@@ -35,6 +35,7 @@ export const orders = mysqlTable(
     currency: varchar("currency", { length: 8 }).notNull().default("TJS"),
     status: mysqlEnum("status", ORDER_STATUSES).notNull().default("new"),
     comment: varchar("comment", { length: 600 }),
+    userId: varchar("user_id", { length: 64 }),
     createdAt: timestamp("created_at").notNull().defaultNow(),
     updatedAt: timestamp("updated_at").notNull().defaultNow().onUpdateNow(),
   },
@@ -74,3 +75,24 @@ export const reviews = mysqlTable("reviews", {
 export type Order = typeof orders.$inferSelect;
 export type OrderItem = typeof orderItems.$inferSelect;
 export type Review = typeof reviews.$inferSelect;
+
+export const paymentSettings = mysqlTable("payment_settings", {
+  method: varchar("method", { length: 16 }).primaryKey(),
+  account: varchar("account", { length: 160 }).notNull().default(""),
+  holder: varchar("holder", { length: 160 }).notNull().default(""),
+  note: varchar("note", { length: 500 }).notNull().default(""),
+  enabled: int("enabled").notNull().default(1),
+  updatedAt: timestamp("updated_at").notNull().defaultNow().onUpdateNow(),
+});
+
+export const users = mysqlTable("users", {
+  id: varchar("id", { length: 64 }).primaryKey(),
+  email: varchar("email", { length: 200 }).notNull(),
+  name: varchar("name", { length: 200 }).notNull().default(""),
+  picture: varchar("picture", { length: 500 }),
+  createdAt: timestamp("created_at").notNull().defaultNow(),
+  lastLoginAt: timestamp("last_login_at").notNull().defaultNow(),
+});
+
+export type PaymentSetting = typeof paymentSettings.$inferSelect;
+export type User = typeof users.$inferSelect;

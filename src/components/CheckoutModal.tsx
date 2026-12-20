@@ -18,6 +18,8 @@ import { Modal } from "@/components/ui/Modal";
 import { useShop } from "@/context/ShopContext";
 import { trpc } from "@/providers/trpc";
 import { translateError } from "@/lib/i18n";
+import { useAuth } from "@/hooks/useAuth";
+import { GoogleButton } from "@/components/GoogleButton";
 import { cn } from "@/lib/utils";
 
 import type { inferRouterOutputs } from "@trpc/server";
@@ -70,6 +72,12 @@ export function CheckoutModal() {
   } = useShop();
 
   const createOrder = trpc.shop.createOrder.useMutation();
+  const auth = useAuth();
+  const loginRequired = Boolean(auth.clientId) && !auth.user;
+  const enabledMethods = trpc.shop.paymentMethods.useQuery(undefined, { staleTime: 30_000 });
+  const availableMethods = PAYMENT_METHODS.filter(
+    (m) => !enabledMethods.data || enabledMethods.data.includes(m.id),
+  );
   const [contact, setContact] = useState("");
   const [payment, setPayment] = useState<PaymentMethodId>("alif");
   const [comment, setComment] = useState("");
@@ -78,6 +86,7 @@ export function CheckoutModal() {
   const [errors, setErrors] = useState<{ playerId?: string; contact?: string; form?: string }>({});
   const [created, setCreated] = useState<CreatedOrder | null>(null);
   const [copiedCode, setCopiedCode] = useState(false);
+  const [copiedPay, setCopiedPay] = useState(false);
 
   const playerInputRef = useRef<HTMLInputElement>(null);
   const contactInputRef = useRef<HTMLInputElement>(null);
@@ -86,6 +95,12 @@ export function CheckoutModal() {
   useEffect(() => {
     setPromoInput(appliedPromo ?? "");
   }, [appliedPromo]);
+
+  useEffect(() => {
+    if (availableMethods.length > 0 && !availableMethods.some((m) => m.id === payment)) {
+      setPayment(availableMethods[0].id);
+    }
+  }, [availableMethods, payment]);
 
   useEffect(() => {
     if (checkoutOpen && !prevOpenRef.current) {
@@ -113,6 +128,10 @@ export function CheckoutModal() {
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
     setErrors({});
+    if (loginRequired) {
+      setErrors({ form: t.checkout.errors.LOGIN_REQUIRED });
+      return;
+    }
 
     const cleanPlayerId = prefillPlayerId.replace(/\s|-/g, "");
     if (needsPlayerId && !/^\d{6,12}$/.test(cleanPlayerId)) {
@@ -198,12 +217,65 @@ export function CheckoutModal() {
           <div className="flex items-start gap-4 border border-gold/40 bg-gold/10 p-4 sm:p-5">
             <CheckCircle2 className="mt-0.5 h-8 w-8 shrink-0 text-gold" />
             <div>
-              <p className="text-sm leading-relaxed text-paper">{t.checkout.successText}</p>
-              <p className="mt-2 text-xs text-gold">
-                {t.checkout.payInstruction[created.paymentMethod] ?? t.checkout.payInstruction.alif}
+              <p className="text-sm leading-relaxed text-paper">
+                {created.paymentInfo.account ? t.checkout.successTextPay : t.checkout.successText}
               </p>
+              {!created.paymentInfo.account && (
+                <p className="mt-2 text-xs text-gold">
+                  {t.checkout.payInstruction[created.paymentMethod] ?? t.checkout.payInstruction.alif}
+                </p>
+              )}
             </div>
           </div>
+
+          {created.paymentInfo.account && (
+            <div className="mt-5 border border-crimson/60 bg-crimson/10 p-4 sm:p-5">
+              <p className="font-mono text-xs uppercase tracking-widest text-ash">
+                {t.checkout.payTitle} ·{" "}
+                {PAYMENT_METHODS.find((m) => m.id === created.paymentMethod)?.name}
+              </p>
+              <div className="mt-3 flex flex-wrap items-center justify-between gap-3">
+                <div className="min-w-0">
+                  <p className="text-xs text-ash">{t.checkout.payAccount}</p>
+                  <p className="mt-1 select-all break-all font-mono text-xl font-bold text-gold sm:text-2xl">
+                    {created.paymentInfo.account}
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={async () => {
+                    if (await copyText(created.paymentInfo.account)) {
+                      setCopiedPay(true);
+                      window.setTimeout(() => setCopiedPay(false), 2000);
+                    }
+                  }}
+                  className="flex min-h-11 cursor-pointer items-center gap-2 border border-line bg-coal px-4 text-xs font-semibold text-paper hover:border-crimson"
+                >
+                  {copiedPay ? <Check className="h-4 w-4 text-gold" /> : <Copy className="h-4 w-4" />}
+                  {copiedPay ? t.common.copied : t.common.copy}
+                </button>
+              </div>
+              {created.paymentInfo.holder && (
+                <p className="mt-3 text-sm text-paper">
+                  <span className="text-ash">{t.checkout.payHolder}: </span>
+                  {created.paymentInfo.holder}
+                </p>
+              )}
+              <p className="mt-2 text-sm text-paper">
+                <span className="text-ash">{t.checkout.payAmount}: </span>
+                <span className="font-mono text-lg font-bold text-gold">
+                  {created.total} {t.currency}
+                </span>
+              </p>
+              {created.paymentInfo.note && (
+                <p className="mt-2 border-t border-line pt-2 text-xs text-paper">
+                  <span className="text-ash">{t.checkout.payNote}: </span>
+                  {created.paymentInfo.note}
+                </p>
+              )}
+              <p className="mt-3 text-xs text-gold">{t.checkout.payAfter}</p>
+            </div>
+          )}
 
           <div className="mt-5 border border-line bg-obsidian p-5 text-center">
             <p className="font-mono text-xs uppercase tracking-widest text-ash">
@@ -371,8 +443,8 @@ export function CheckoutModal() {
 
           <div>
             <p className="text-xs font-semibold text-paper">{t.checkout.payment}</p>
-            <div role="radiogroup" aria-label={t.checkout.payment} className="mt-2 grid gap-2.5 sm:grid-cols-3">
-              {PAYMENT_METHODS.map((method) => {
+            <div role="radiogroup" aria-label={t.checkout.payment} className="mt-2 grid gap-2.5 sm:grid-cols-2">
+              {availableMethods.map((method) => {
                 const active = payment === method.id;
                 return (
                   <button
@@ -499,6 +571,14 @@ export function CheckoutModal() {
             </div>
           </div>
 
+          {loginRequired && (
+            <div className="border border-gold/40 bg-gold/10 p-4 text-center">
+              <p className="font-display text-lg font-bold uppercase text-paper">{t.checkout.loginTitle}</p>
+              <p className="mt-1 mb-3 text-xs text-ash">{t.checkout.loginText}</p>
+              <GoogleButton />
+            </div>
+          )}
+
           {errors.form && (
             <p role="alert" className="border border-crimson/60 bg-crimson/10 p-3 text-xs text-paper">
               {errors.form}
@@ -512,7 +592,7 @@ export function CheckoutModal() {
 
           <button
             type="submit"
-            disabled={createOrder.isPending}
+            disabled={createOrder.isPending || loginRequired}
             className="chamfer flex min-h-14 w-full cursor-pointer items-center justify-center gap-2 bg-crimson px-6 font-display text-lg font-semibold uppercase tracking-wide text-paper transition-colors hover:bg-crimson-dark disabled:cursor-wait disabled:opacity-60"
           >
             {createOrder.isPending && <Loader2 className="h-4 w-4 animate-spin" />}

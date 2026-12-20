@@ -22,6 +22,7 @@ export type NewOrderInput = {
   subtotal: number;
   discount: number;
   total: number;
+  userId?: string | null;
 };
 
 export type NewOrderLine = {

@@ -21,6 +21,7 @@ export async function ensureTables(): Promise<void> {
       currency VARCHAR(8) NOT NULL DEFAULT 'TJS',
       status ENUM('new','awaiting_payment','processing','completed','cancelled') NOT NULL DEFAULT 'new',
       comment VARCHAR(600),
+      user_id VARCHAR(64),
       created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
       updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
       UNIQUE KEY orders_code_unique (code),
@@ -49,5 +50,34 @@ export async function ensureTables(): Promise<void> {
       created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
     )
   `);
+  await db.execute(sql`
+    CREATE TABLE IF NOT EXISTS payment_settings (
+      method VARCHAR(16) NOT NULL PRIMARY KEY,
+      account VARCHAR(160) NOT NULL DEFAULT '',
+      holder VARCHAR(160) NOT NULL DEFAULT '',
+      note VARCHAR(500) NOT NULL DEFAULT '',
+      enabled INT NOT NULL DEFAULT 1,
+      updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
+    )
+  `);
+  await db.execute(sql`
+    CREATE TABLE IF NOT EXISTS users (
+      id VARCHAR(64) NOT NULL PRIMARY KEY,
+      email VARCHAR(200) NOT NULL,
+      name VARCHAR(200) NOT NULL DEFAULT '',
+      picture VARCHAR(500),
+      created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+      last_login_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
+    )
+  `);
+
+  // Older databases were created before orders.user_id existed.
+  const [rows] = (await db.execute(sql`
+    SELECT COUNT(*) AS c FROM information_schema.columns
+    WHERE table_schema = DATABASE() AND table_name = 'orders' AND column_name = 'user_id'
+  `)) as unknown as [Array<{ c: number | string }>];
+  if (Number(rows?.[0]?.c ?? 0) === 0) {
+    await db.execute(sql`ALTER TABLE orders ADD COLUMN user_id VARCHAR(64) NULL`);
+  }
   log.info("database tables ready");
 }

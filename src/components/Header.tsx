@@ -3,6 +3,7 @@ import { Link, useLocation, useNavigate } from "react-router";
 import { Menu, PackageSearch, ShoppingBag, X } from "lucide-react";
 import { useShop } from "@/context/ShopContext";
 import { Logo } from "@/components/Brand";
+import { AccountButton } from "@/components/AccountButton";
 import { cn } from "@/lib/utils";
 
 export function Header() {
@@ -69,7 +70,7 @@ export function Header() {
           aria-label="ALMAZ FF SHOP — главная"
           className="shrink-0"
         >
-          <Logo />
+          <Logo iconOnlyOnPhone />
         </Link>
 
         <nav aria-label="Основная навигация" className="hidden items-center gap-1 lg:flex">
@@ -88,7 +89,7 @@ export function Header() {
           ))}
         </nav>
 
-        <div className="flex items-center gap-2">
+        <div className="flex min-w-0 items-center gap-1.5 sm:gap-2">
           <div
             role="group"
             aria-label="Язык / Забон"
@@ -147,6 +148,8 @@ export function Header() {
               {cartCount}
             </span>
           </button>
+
+          <AccountButton />
 
           <button
             type="button"

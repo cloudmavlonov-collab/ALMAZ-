@@ -15,6 +15,7 @@ import {
   type OrderStatus,
 } from "@contracts/catalog";
 import { Logo } from "@/components/Brand";
+import { PaymentSettingsPanel } from "@/components/PaymentSettingsPanel";
 import { useShop } from "@/context/ShopContext";
 import { trpc } from "@/providers/trpc";
 import { cn } from "@/lib/utils";
@@ -194,9 +195,6 @@ export function AdminPage() {
                 {t.admin.loginBtn}
               </button>
             </form>
-            <p className="mt-4 border-t border-line pt-4 text-xs leading-relaxed text-ash">
-              {t.admin.loginHint}
-            </p>
           </div>
         ) : (
           <div>
@@ -232,6 +230,8 @@ export function AdminPage() {
                 </button>
               </div>
             </div>
+
+            <PaymentSettingsPanel passcode={passcode} />
 
             {/* Stats */}
             <div className="mt-8 grid grid-cols-2 gap-3 lg:grid-cols-4">
@@ -302,6 +302,14 @@ export function AdminPage() {
                             {new Date(order.createdAt).toLocaleString(lang === "tg" ? "tg-TJ" : "ru-RU")}
                           </span>
                         </div>
+                        {order.customer && (
+                          <p className="mt-1 text-xs text-ash">
+                            {t.admin.customer}:{" "}
+                            <span className="text-paper">
+                              {order.customer.name} · {order.customer.email}
+                            </span>
+                          </p>
+                        )}
                         <p className="mt-1 text-xs text-ash">
                           {t.admin.contact}:{" "}
                           <span className="select-all font-mono text-sm font-semibold text-paper">

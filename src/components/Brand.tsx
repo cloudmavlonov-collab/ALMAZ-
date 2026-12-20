@@ -28,13 +28,19 @@ export function GemIcon({ className }: { className?: string }) {
   );
 }
 
-export function Logo({ compact = false }: { compact?: boolean }) {
+export function Logo({
+  compact = false,
+  iconOnlyOnPhone = false,
+}: {
+  compact?: boolean;
+  iconOnlyOnPhone?: boolean;
+}) {
   return (
     <span className="inline-flex items-center gap-2.5 select-none">
       <span className="chamfer-sm flex h-10 w-10 shrink-0 items-center justify-center bg-crimson text-paper">
         <GemIcon className="h-6 w-6" />
       </span>
-      <span className="flex flex-col leading-none">
+      <span className={cn("flex-col leading-none", iconOnlyOnPhone ? "hidden sm:flex" : "flex")}>
         <span className="font-display text-2xl font-bold uppercase tracking-tight text-paper">
           ALMAZ
         </span>

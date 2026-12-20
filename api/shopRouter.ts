@@ -3,6 +3,8 @@ import { TRPCError } from "@trpc/server";
 import { createRouter, publicQuery } from "./middleware";
 import { REGIONS, getProduct } from "@contracts/catalog";
 import { computeTotals, findPromo, normalizePromo } from "@contracts/promos";
+import { googleClientId } from "./authRouter";
+import { getPaymentInfos } from "./queries/extras";
 import {
   findOrderByCode,
   insertOrder,
@@ -28,6 +30,13 @@ function badRequest(message: string): never {
 }
 
 export const shopRouter = createRouter({
+  // Which payment methods the owner has switched on. No account numbers here:
+  // those are only revealed to the customer after the order is created.
+  paymentMethods: publicQuery.query(async () => {
+    const infos = await getPaymentInfos();
+    return infos.filter((i) => i.enabled).map((i) => i.method);
+  }),
+
   validatePromo: publicQuery
     .input(
       z.object({
@@ -57,12 +66,20 @@ export const shopRouter = createRouter({
         playerId: z.string().max(32).optional().nullable(),
         region: z.string().max(32).optional().nullable(),
         contact: z.string().max(160),
-        paymentMethod: z.enum(["alif", "dc", "card"]),
+        paymentMethod: z.enum(["alif", "dc", "eskhata", "card"]),
         promoCode: z.string().max(32).optional().nullable(),
         comment: z.string().max(600).optional().nullable(),
       }),
     )
-    .mutation(async ({ input }) => {
+    .mutation(async ({ input, ctx }) => {
+      // Once Google sign-in is configured, only signed-in customers can order.
+      if (googleClientId() && !ctx.user) {
+        throw new TRPCError({ code: "UNAUTHORIZED", message: "LOGIN_REQUIRED" });
+      }
+      const infos = await getPaymentInfos();
+      const chosen = infos.find((i) => i.method === input.paymentMethod);
+      if (chosen && !chosen.enabled) badRequest("PAYMENT_DISABLED");
+
       const merged = new Map<string, number>();
       for (const item of input.items) {
         merged.set(item.productId, Math.min(20, (merged.get(item.productId) ?? 0) + item.qty));
@@ -121,6 +138,7 @@ export const shopRouter = createRouter({
               subtotal: totals.subtotal,
               discount: totals.discount,
               total: totals.total,
+              userId: ctx.user?.id ?? null,
             },
             lines,
           );
@@ -132,7 +150,12 @@ export const shopRouter = createRouter({
         }
       }
       if (!created) throw new TRPCError({ code: "INTERNAL_SERVER_ERROR", message: "ORDER_CREATE_FAILED" });
-      return created;
+      return {
+        ...created,
+        paymentInfo: chosen
+          ? { account: chosen.account, holder: chosen.holder, note: chosen.note }
+          : { account: "", holder: "", note: "" },
+      };
     }),
 
   trackOrder: publicQuery
