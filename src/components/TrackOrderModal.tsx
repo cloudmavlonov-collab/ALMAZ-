@@ -1,5 +1,5 @@
 import { useEffect, useState, type FormEvent } from "react";
-import { Check, Loader2, PackageSearch, XCircle } from "lucide-react";
+import { Check, Copy, Loader2, PackageSearch, XCircle } from "lucide-react";
 import { ORDER_STATUS_LABELS, PAYMENT_METHODS, type OrderStatus } from "@contracts/catalog";
 import { Modal } from "@/components/ui/Modal";
 import { useShop } from "@/context/ShopContext";
@@ -10,6 +10,7 @@ export function TrackOrderModal() {
   const { trackOpen, setTrackOpen, trackCode, setTrackCode, t, tx, lang } = useShop();
   const [input, setInput] = useState(trackCode);
   const [submitted, setSubmitted] = useState(trackCode);
+  const [copied, setCopied] = useState(false);
 
   useEffect(() => {
     if (trackOpen) {
@@ -147,6 +148,53 @@ export function TrackOrderModal() {
                     </div>
                   );
                 })}
+              </div>
+            )}
+
+            {order.paymentInfo?.account && (order.status === "new" || order.status === "awaiting_payment") && (
+              <div className="border border-crimson/60 bg-crimson/10 p-4">
+                <p className="font-mono text-xs uppercase tracking-widest text-ash">
+                  {t.checkout.payTitle}
+                </p>
+                <div className="mt-3 flex flex-wrap items-center justify-between gap-3">
+                  <p className="min-w-0 select-all break-all font-mono text-xl font-bold text-gold">
+                    {order.paymentInfo.account}
+                  </p>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      try {
+                        void navigator.clipboard?.writeText(order.paymentInfo.account);
+                      } catch {
+                        /* ignore */
+                      }
+                      setCopied(true);
+                      window.setTimeout(() => setCopied(false), 2000);
+                    }}
+                    className="flex min-h-11 cursor-pointer items-center gap-2 border border-line bg-coal px-4 text-xs font-semibold text-paper hover:border-crimson"
+                  >
+                    {copied ? <Check className="h-4 w-4 text-gold" /> : <Copy className="h-4 w-4" />}
+                    {copied ? t.common.copied : t.common.copy}
+                  </button>
+                </div>
+                {order.paymentInfo.holder && (
+                  <p className="mt-3 text-sm text-paper">
+                    <span className="text-ash">{t.checkout.payHolder}: </span>
+                    {order.paymentInfo.holder}
+                  </p>
+                )}
+                <p className="mt-2 text-sm text-paper">
+                  <span className="text-ash">{t.checkout.payAmount}: </span>
+                  <span className="font-mono text-lg font-bold text-gold">
+                    {order.total} {t.currency}
+                  </span>
+                </p>
+                {order.paymentInfo.note && (
+                  <p className="mt-2 border-t border-line pt-2 text-xs text-paper">
+                    <span className="text-ash">{t.checkout.payNote}: </span>
+                    {order.paymentInfo.note}
+                  </p>
+                )}
               </div>
             )}
 

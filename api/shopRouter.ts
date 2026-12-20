@@ -165,7 +165,14 @@ export const shopRouter = createRouter({
       if (!order) {
         throw new TRPCError({ code: "NOT_FOUND", message: "ORDER_NOT_FOUND" });
       }
-      return order;
+      const infos = await getPaymentInfos();
+      const chosen = infos.find((i) => i.method === order.paymentMethod);
+      return {
+        ...order,
+        paymentInfo: chosen
+          ? { account: chosen.account, holder: chosen.holder, note: chosen.note }
+          : { account: "", holder: "", note: "" },
+      };
     }),
 
   listReviews: publicQuery.query(async () => {
