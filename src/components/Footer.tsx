@@ -4,7 +4,7 @@ import { useShop } from "@/context/ShopContext";
 import { Logo } from "@/components/Brand";
 
 export function Footer() {
-  const { t, setTrackOpen } = useShop();
+  const { t, lang, setTrackOpen } = useShop();
 
   return (
     <footer className="border-t border-line bg-obsidian pt-14 pb-[max(2rem,env(safe-area-inset-bottom))]">
@@ -66,6 +66,12 @@ export function Footer() {
         <div className="mt-10 border-t border-line pt-6">
           <p className="text-xs leading-relaxed text-ash/90">{t.footer.disclaimer}</p>
           <p className="mt-2 font-mono text-xs text-ash">© 2026 ALMAZ FF SHOP. All rights reserved.</p>
+          <Link
+            to="/privacy"
+            className="mt-1 inline-flex min-h-11 items-center text-xs text-ash underline underline-offset-4 hover:text-ember"
+          >
+            {lang === "tg" ? "Сиёсати махфият" : "Политика конфиденциальности"}
+          </Link>
         </div>
       </div>
     </footer>
