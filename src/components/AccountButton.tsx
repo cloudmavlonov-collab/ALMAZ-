@@ -6,12 +6,10 @@ import { useAuth } from "@/hooks/useAuth";
 import { useShop } from "@/context/ShopContext";
 
 // Header button: opens Google sign-in, or the account card once signed in.
-// Hidden entirely until GOOGLE_CLIENT_ID is configured on the server.
 export function AccountButton() {
   const { t } = useShop();
-  const { clientId, user, signOut } = useAuth();
+  const { user, signOut } = useAuth();
   const [open, setOpen] = useState(false);
-  if (!clientId) return null;
 
   return (
     <>

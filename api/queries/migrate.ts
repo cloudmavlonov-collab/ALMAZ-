@@ -66,10 +66,19 @@ export async function ensureTables(): Promise<void> {
       email VARCHAR(200) NOT NULL,
       name VARCHAR(200) NOT NULL DEFAULT '',
       picture VARCHAR(500),
+      password_hash VARCHAR(255) NULL,
       created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
       last_login_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
     )
   `);
+
+  const [pw] = (await db.execute(sql`
+    SELECT COUNT(*) AS c FROM information_schema.columns
+    WHERE table_schema = DATABASE() AND table_name = 'users' AND column_name = 'password_hash'
+  `)) as unknown as [Array<{ c: number | string }>];
+  if (Number(pw?.[0]?.c ?? 0) === 0) {
+    await db.execute(sql`ALTER TABLE users ADD COLUMN password_hash VARCHAR(255) NULL`);
+  }
 
   // Older databases were created before orders.user_id existed.
   const [rows] = (await db.execute(sql`

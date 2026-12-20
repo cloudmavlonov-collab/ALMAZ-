@@ -3,7 +3,6 @@ import { TRPCError } from "@trpc/server";
 import { createRouter, publicQuery } from "./middleware";
 import { REGIONS, getProduct } from "@contracts/catalog";
 import { computeTotals, findPromo, normalizePromo } from "@contracts/promos";
-import { googleClientId } from "./authRouter";
 import { getPaymentInfos } from "./queries/extras";
 import {
   findOrderByCode,
@@ -73,7 +72,7 @@ export const shopRouter = createRouter({
     )
     .mutation(async ({ input, ctx }) => {
       // Once Google sign-in is configured, only signed-in customers can order.
-      if (googleClientId() && !ctx.user) {
+      if (!ctx.user) {
         throw new TRPCError({ code: "UNAUTHORIZED", message: "LOGIN_REQUIRED" });
       }
       const infos = await getPaymentInfos();

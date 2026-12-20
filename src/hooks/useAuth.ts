@@ -7,6 +7,8 @@ export function useAuth() {
   const me = trpc.auth.me.useQuery(undefined, { retry: false });
   const refresh = () => utils.auth.me.invalidate();
   const google = trpc.auth.google.useMutation({ onSuccess: refresh });
+  const login = trpc.auth.login.useMutation({ onSuccess: refresh });
+  const register = trpc.auth.register.useMutation({ onSuccess: refresh });
   const logout = trpc.auth.logout.useMutation({ onSuccess: refresh });
 
   const clientId = config.data?.googleClientId ?? null;
@@ -14,6 +16,9 @@ export function useAuth() {
     clientId,
     ready: config.isSuccess,
     user: me.data ?? null,
+    meLoading: me.isLoading,
+    login: (v: { login: string; password: string }) => login.mutateAsync(v),
+    register: (v: { login: string; password: string }) => register.mutateAsync(v),
     signInWithCredential: (credential: string) => google.mutateAsync({ credential }),
     signingIn: google.isPending,
     signInError: google.error,

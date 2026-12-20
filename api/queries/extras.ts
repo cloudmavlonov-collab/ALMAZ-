@@ -92,3 +92,26 @@ export async function getUserById(id: string): Promise<User | null> {
   const rows = await getDb().select().from(users).where(eq(users.id, id)).limit(1);
   return rows[0] ?? null;
 }
+
+export async function findUserByLogin(login: string): Promise<User | null> {
+  const rows = await getDb().select().from(users).where(eq(users.email, login)).limit(1);
+  return rows[0] ?? null;
+}
+
+export async function createPasswordUser(input: {
+  id: string;
+  login: string;
+  passwordHash: string;
+}): Promise<void> {
+  await getDb().insert(users).values({
+    id: input.id,
+    email: input.login,
+    name: input.login,
+    picture: null,
+    passwordHash: input.passwordHash,
+  });
+}
+
+export async function touchUser(id: string): Promise<void> {
+  await getDb().update(users).set({ lastLoginAt: new Date() }).where(eq(users.id, id));
+}

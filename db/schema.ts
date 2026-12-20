@@ -90,6 +90,7 @@ export const users = mysqlTable("users", {
   email: varchar("email", { length: 200 }).notNull(),
   name: varchar("name", { length: 200 }).notNull().default(""),
   picture: varchar("picture", { length: 500 }),
+  passwordHash: varchar("password_hash", { length: 255 }),
   createdAt: timestamp("created_at").notNull().defaultNow(),
   lastLoginAt: timestamp("last_login_at").notNull().defaultNow(),
 });

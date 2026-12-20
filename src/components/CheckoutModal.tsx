@@ -73,7 +73,7 @@ export function CheckoutModal() {
 
   const createOrder = trpc.shop.createOrder.useMutation();
   const auth = useAuth();
-  const loginRequired = Boolean(auth.clientId) && !auth.user;
+  const loginRequired = !auth.user;
   const enabledMethods = trpc.shop.paymentMethods.useQuery(undefined, { staleTime: 30_000 });
   const availableMethods = PAYMENT_METHODS.filter(
     (m) => !enabledMethods.data || enabledMethods.data.includes(m.id),

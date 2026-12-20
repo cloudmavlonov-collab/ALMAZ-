@@ -13,6 +13,7 @@ import { HowItWorks } from "@/sections/HowItWorks";
 import { Reviews } from "@/sections/Reviews";
 import { Faq } from "@/sections/Faq";
 import { AdminPage } from "@/pages/AdminPage";
+import { AuthGate } from "@/components/AuthGate";
 import { PrivacyPage } from "@/pages/PrivacyPage";
 
 function HomePage() {
@@ -47,10 +48,10 @@ export default function App() {
 
   return (
     <Routes>
-      <Route path="/" element={<HomePage />} />
+      <Route path="/" element={<AuthGate><HomePage /></AuthGate>} />
       <Route path="/admin" element={<AdminPage />} />
       <Route path="/privacy" element={<PrivacyPage />} />
-      <Route path="*" element={<HomePage />} />
+      <Route path="*" element={<AuthGate><HomePage /></AuthGate>} />
     </Routes>
   );
 }

@@ -1,8 +1,32 @@
 import { z } from "zod";
 import { TRPCError } from "@trpc/server";
 import { createRouter, publicQuery } from "./middleware";
-import { upsertUser } from "./queries/extras";
+import { randomBytes, scryptSync, timingSafeEqual } from "node:crypto";
+import { createPasswordUser, findUserByLogin, touchUser, upsertUser } from "./queries/extras";
 import { clearSessionCookie, createSessionToken, sessionCookie } from "./lib/session";
+
+function hashPassword(password: string): string {
+  const salt = randomBytes(16).toString("hex");
+  return `${salt}:${scryptSync(password, salt, 64).toString("hex")}`;
+}
+
+function checkPassword(password: string, stored: string | null): boolean {
+  if (!stored) return false;
+  const [salt, hash] = stored.split(":");
+  if (!salt || !hash) return false;
+  const a = Buffer.from(hash, "hex");
+  const b = scryptSync(password, salt, 64);
+  return a.length === b.length && timingSafeEqual(a, b);
+}
+
+const loginSchema = z
+  .string()
+  .trim()
+  .toLowerCase()
+  .min(3, "LOGIN_INVALID")
+  .max(60, "LOGIN_INVALID")
+  .regex(/^[a-z0-9@._-]+$/, "LOGIN_INVALID");
+const passwordSchema = z.string().min(6, "PASSWORD_SHORT").max(100);
 
 export const googleClientId = () => process.env.GOOGLE_CLIENT_ID?.trim() || "";
 
@@ -52,6 +76,32 @@ export const authRouter = createRouter({
         picture: info.picture ? info.picture.slice(0, 500) : null,
       };
       await upsertUser(user);
+      ctx.resHeaders.append("Set-Cookie", sessionCookie(createSessionToken(user)));
+      return user;
+    }),
+
+  register: publicQuery
+    .input(z.object({ login: loginSchema, password: passwordSchema }))
+    .mutation(async ({ input, ctx }) => {
+      if (await findUserByLogin(input.login)) {
+        throw new TRPCError({ code: "CONFLICT", message: "LOGIN_TAKEN" });
+      }
+      const id = `p_${randomBytes(12).toString("hex")}`;
+      await createPasswordUser({ id, login: input.login, passwordHash: hashPassword(input.password) });
+      const user = { id, email: input.login, name: input.login, picture: null };
+      ctx.resHeaders.append("Set-Cookie", sessionCookie(createSessionToken(user)));
+      return user;
+    }),
+
+  login: publicQuery
+    .input(z.object({ login: loginSchema, password: z.string().min(1).max(100) }))
+    .mutation(async ({ input, ctx }) => {
+      const found = await findUserByLogin(input.login);
+      if (!found || !checkPassword(input.password, found.passwordHash)) {
+        throw new TRPCError({ code: "UNAUTHORIZED", message: "LOGIN_WRONG" });
+      }
+      await touchUser(found.id);
+      const user = { id: found.id, email: found.email, name: found.name, picture: found.picture };
       ctx.resHeaders.append("Set-Cookie", sessionCookie(createSessionToken(user)));
       return user;
     }),
