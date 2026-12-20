@@ -1,0 +1,18 @@
+services:
+  - type: web
+    name: almaz-ff-shop
+    runtime: node
+    plan: free
+    buildCommand: npm install && npm run build
+    startCommand: npm start
+    envVars:
+      - key: NODE_VERSION
+        value: "20"
+      - key: DATABASE_URL
+        sync: false
+      - key: APP_ID
+        value: almaz
+      - key: APP_SECRET
+        generateValue: true
+      - key: ADMIN_PASSCODE
+        sync: false

@@ -1,0 +1,76 @@
+import {
+  mysqlTable,
+  mysqlEnum,
+  serial,
+  bigint,
+  varchar,
+  int,
+  timestamp,
+  index,
+} from "drizzle-orm/mysql-core";
+
+export const ORDER_STATUSES = [
+  "new",
+  "awaiting_payment",
+  "processing",
+  "completed",
+  "cancelled",
+] as const;
+
+export type OrderStatus = (typeof ORDER_STATUSES)[number];
+
+export const orders = mysqlTable(
+  "orders",
+  {
+    id: serial("id").primaryKey(),
+    code: varchar("code", { length: 20 }).notNull().unique(),
+    playerId: varchar("player_id", { length: 32 }),
+    region: varchar("region", { length: 32 }),
+    contact: varchar("contact", { length: 160 }).notNull(),
+    paymentMethod: varchar("payment_method", { length: 24 }).notNull(),
+    promoCode: varchar("promo_code", { length: 32 }),
+    subtotal: int("subtotal").notNull(),
+    discount: int("discount").notNull().default(0),
+    total: int("total").notNull(),
+    currency: varchar("currency", { length: 8 }).notNull().default("TJS"),
+    status: mysqlEnum("status", ORDER_STATUSES).notNull().default("new"),
+    comment: varchar("comment", { length: 600 }),
+    createdAt: timestamp("created_at").notNull().defaultNow(),
+    updatedAt: timestamp("updated_at").notNull().defaultNow().onUpdateNow(),
+  },
+  (table) => ({
+    codeIdx: index("orders_code_idx").on(table.code),
+    statusIdx: index("orders_status_idx").on(table.status),
+  }),
+);
+
+export const orderItems = mysqlTable(
+  "order_items",
+  {
+    id: serial("id").primaryKey(),
+    orderId: bigint("order_id", { mode: "number", unsigned: true })
+      .notNull()
+      .references(() => orders.id, { onDelete: "cascade" }),
+    productId: varchar("product_id", { length: 64 }).notNull(),
+    titleRu: varchar("title_ru", { length: 200 }).notNull(),
+    titleTg: varchar("title_tg", { length: 200 }).notNull(),
+    unitPrice: int("unit_price").notNull(),
+    qty: int("qty").notNull(),
+  },
+  (table) => ({
+    orderIdx: index("order_items_order_idx").on(table.orderId),
+  }),
+);
+
+export const reviews = mysqlTable("reviews", {
+  id: serial("id").primaryKey(),
+  author: varchar("author", { length: 80 }).notNull(),
+  rating: int("rating").notNull(),
+  text: varchar("text", { length: 600 }).notNull(),
+  tag: varchar("tag", { length: 80 }),
+  createdAt: timestamp("created_at").notNull().defaultNow(),
+});
+
+export type Order = typeof orders.$inferSelect;
+export type OrderItem = typeof orderItems.$inferSelect;
+export type Review = typeof reviews.$inferSelect;

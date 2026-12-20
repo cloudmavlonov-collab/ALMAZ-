@@ -1,0 +1,169 @@
+import { z } from "zod";
+import { TRPCError } from "@trpc/server";
+import { createRouter, publicQuery } from "./middleware";
+import { REGIONS, getProduct } from "@contracts/catalog";
+import { computeTotals, findPromo, normalizePromo } from "@contracts/promos";
+import {
+  findOrderByCode,
+  insertOrder,
+  insertReview,
+  listReviews,
+  type NewOrderLine,
+} from "./queries/shop";
+
+const CODE_ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+
+function generateOrderCode(): string {
+  const bytes = new Uint32Array(6);
+  crypto.getRandomValues(bytes);
+  let suffix = "";
+  for (let i = 0; i < 6; i++) {
+    suffix += CODE_ALPHABET[bytes[i] % CODE_ALPHABET.length];
+  }
+  return `ALMZ-${suffix}`;
+}
+
+function badRequest(message: string): never {
+  throw new TRPCError({ code: "BAD_REQUEST", message });
+}
+
+export const shopRouter = createRouter({
+  validatePromo: publicQuery
+    .input(
+      z.object({
+        code: z.string().max(32),
+        subtotal: z.number().int().min(0).max(1_000_000),
+      }),
+    )
+    .query(({ input }) => {
+      const rule = findPromo(input.code);
+      if (!rule) return { valid: false, discount: 0, code: null };
+      const totals = computeTotals([{ price: input.subtotal, qty: 1 }], rule.code);
+      return { valid: true, discount: totals.discount, code: rule.code };
+    }),
+
+  createOrder: publicQuery
+    .input(
+      z.object({
+        items: z
+          .array(
+            z.object({
+              productId: z.string().min(1).max(64),
+              qty: z.number().int().min(1).max(20),
+            }),
+          )
+          .min(1)
+          .max(40),
+        playerId: z.string().max(32).optional().nullable(),
+        region: z.string().max(32).optional().nullable(),
+        contact: z.string().max(160),
+        paymentMethod: z.enum(["alif", "dc", "card"]),
+        promoCode: z.string().max(32).optional().nullable(),
+        comment: z.string().max(600).optional().nullable(),
+      }),
+    )
+    .mutation(async ({ input }) => {
+      const merged = new Map<string, number>();
+      for (const item of input.items) {
+        merged.set(item.productId, Math.min(20, (merged.get(item.productId) ?? 0) + item.qty));
+      }
+
+      const lines: NewOrderLine[] = [];
+      let needsPlayerId = false;
+      for (const [productId, qty] of merged) {
+        const product = getProduct(productId);
+        if (!product) badRequest("PRODUCT_UNKNOWN");
+        if (product.needsPlayerId) needsPlayerId = true;
+        lines.push({
+          productId: product.id,
+          titleRu: product.title.ru,
+          titleTg: product.title.tg,
+          unitPrice: product.price,
+          qty,
+        });
+      }
+      if (lines.length === 0) badRequest("CART_EMPTY");
+
+      const rawPlayerId = (input.playerId ?? "").replace(/[\s-]/g, "");
+      if (needsPlayerId) {
+        if (!rawPlayerId) badRequest("PLAYER_ID_REQUIRED");
+        if (!/^\d{6,12}$/.test(rawPlayerId)) badRequest("PLAYER_ID_INVALID");
+      }
+
+      const contact = input.contact.trim();
+      if (contact.length < 4 || !/[\p{L}\d]{2,}/u.test(contact)) {
+        badRequest("CONTACT_INVALID");
+      }
+
+      const region = REGIONS.some((r) => r.code === input.region)
+        ? (input.region as string)
+        : "cis";
+
+      const totals = computeTotals(
+        lines.map((l) => ({ price: l.unitPrice, qty: l.qty })),
+        input.promoCode,
+      );
+      if (normalizePromo(input.promoCode) && !totals.promoCode) {
+        badRequest("PROMO_INVALID");
+      }
+
+      let created = null;
+      for (let attempt = 0; attempt < 5; attempt++) {
+        try {
+          created = await insertOrder(
+            {
+              code: generateOrderCode(),
+              playerId: rawPlayerId ? rawPlayerId : null,
+              region: rawPlayerId ? region : null,
+              contact,
+              paymentMethod: input.paymentMethod,
+              promoCode: totals.promoCode,
+              subtotal: totals.subtotal,
+              discount: totals.discount,
+              total: totals.total,
+            },
+            lines,
+          );
+          break;
+        } catch (err) {
+          const message = err instanceof Error ? err.message : "";
+          if (message.includes("Duplicate") && attempt < 4) continue;
+          throw err;
+        }
+      }
+      if (!created) throw new TRPCError({ code: "INTERNAL_SERVER_ERROR", message: "ORDER_CREATE_FAILED" });
+      return created;
+    }),
+
+  trackOrder: publicQuery
+    .input(z.object({ code: z.string().min(4).max(24) }))
+    .query(async ({ input }) => {
+      const order = await findOrderByCode(input.code);
+      if (!order) {
+        throw new TRPCError({ code: "NOT_FOUND", message: "ORDER_NOT_FOUND" });
+      }
+      return order;
+    }),
+
+  listReviews: publicQuery.query(async () => {
+    return listReviews();
+  }),
+
+  createReview: publicQuery
+    .input(
+      z.object({
+        author: z.string().trim().min(2).max(80),
+        rating: z.number().int().min(1).max(5),
+        text: z.string().trim().min(6).max(600),
+        tag: z.string().max(80).optional().nullable(),
+      }),
+    )
+    .mutation(async ({ input }) => {
+      return insertReview({
+        author: input.author.slice(0, 80),
+        rating: input.rating,
+        text: input.text.slice(0, 600),
+        tag: input.tag ?? "Отзыв клиента",
+      });
+    }),
+});
