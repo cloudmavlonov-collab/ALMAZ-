@@ -1,6 +1,7 @@
 import { Link } from "react-router";
-import { PackageSearch, ShieldCheck } from "lucide-react";
+import { MessageCircle, PackageSearch, Send, ShieldCheck } from "lucide-react";
 import { useShop } from "@/context/ShopContext";
+import { SUPPORT } from "@/lib/contacts";
 import { Logo } from "@/components/Brand";
 
 export function Footer() {
@@ -43,7 +44,28 @@ export function Footer() {
             <p className="font-mono text-xs font-semibold uppercase tracking-widest text-ash">
               {t.footer.support}
             </p>
-            <div className="mt-4 flex flex-col items-start gap-2">
+            <p className="mt-3 font-mono text-xs text-gold">
+              {lang === "tg" ? "Дастгирӣ 24/7" : "Поддержка 24/7"}
+            </p>
+            <div className="mt-2 flex flex-col items-start gap-2">
+              <a
+                href={SUPPORT.telegramUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="flex min-h-11 items-center gap-2 text-sm font-medium text-paper transition-colors hover:text-ember"
+              >
+                <Send className="h-4 w-4 text-gold" />
+                Telegram {SUPPORT.telegramUser}
+              </a>
+              <a
+                href={SUPPORT.whatsappUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="flex min-h-11 items-center gap-2 text-sm font-medium text-paper transition-colors hover:text-ember"
+              >
+                <MessageCircle className="h-4 w-4 text-gold" />
+                WhatsApp {SUPPORT.whatsappText}
+              </a>
               <button
                 type="button"
                 onClick={() => setTrackOpen(true)}

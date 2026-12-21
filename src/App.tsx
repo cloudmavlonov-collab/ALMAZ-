@@ -13,6 +13,7 @@ import { HowItWorks } from "@/sections/HowItWorks";
 import { Reviews } from "@/sections/Reviews";
 import { Faq } from "@/sections/Faq";
 import { AdminPage } from "@/pages/AdminPage";
+import { SupportButtons } from "@/components/SupportButtons";
 import { NewYear } from "@/components/NewYear";
 import { AuthGate } from "@/components/AuthGate";
 import { PrivacyPage } from "@/pages/PrivacyPage";
@@ -34,6 +35,7 @@ function HomePage() {
       <CheckoutModal />
       <TrackOrderModal />
       <ProductModal />
+      <SupportButtons />
     </div>
   );
 }
