@@ -13,6 +13,7 @@ import { HowItWorks } from "@/sections/HowItWorks";
 import { Reviews } from "@/sections/Reviews";
 import { Faq } from "@/sections/Faq";
 import { AdminPage } from "@/pages/AdminPage";
+import { NewYear } from "@/components/NewYear";
 import { AuthGate } from "@/components/AuthGate";
 import { PrivacyPage } from "@/pages/PrivacyPage";
 
@@ -47,11 +48,14 @@ export default function App() {
   }, [location.pathname, location.hash]);
 
   return (
-    <Routes>
+    <>
+      <NewYear />
+      <Routes>
       <Route path="/" element={<AuthGate><HomePage /></AuthGate>} />
       <Route path="/admin" element={<AdminPage />} />
       <Route path="/privacy" element={<PrivacyPage />} />
       <Route path="*" element={<AuthGate><HomePage /></AuthGate>} />
-    </Routes>
+      </Routes>
+    </>
   );
 }
