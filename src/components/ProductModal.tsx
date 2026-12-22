@@ -1,4 +1,5 @@
 import { useRef, useState, useEffect } from "react";
+import { money } from "@/lib/money";
 import { CheckCircle2, Gem, Minus, Plus, ShieldCheck } from "lucide-react";
 import { getProduct, type Product } from "@contracts/catalog";
 import { Modal } from "@/components/ui/Modal";
@@ -97,9 +98,9 @@ export function ProductModal() {
 
             <div className="flex items-baseline gap-2">
               {product.oldPrice && (
-                <span className="font-mono text-sm text-ash line-through">{product.oldPrice * qty}</span>
+                <span className="font-mono text-sm text-ash line-through">{money(product.oldPrice * qty)}</span>
               )}
-              <span className="font-mono text-3xl font-bold text-gold">{product.price * qty}</span>
+              <span className="font-mono text-3xl font-bold text-gold">{money(product.price * qty)}</span>
               <span className="font-mono text-sm text-paper">{t.currency}</span>
             </div>
           </div>

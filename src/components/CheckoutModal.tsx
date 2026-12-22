@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
+import { money } from "@/lib/money";
 import {
   Check,
   CheckCircle2,
@@ -264,7 +265,7 @@ export function CheckoutModal() {
               <p className="mt-2 text-sm text-paper">
                 <span className="text-ash">{t.checkout.payAmount}: </span>
                 <span className="font-mono text-lg font-bold text-gold">
-                  {created.total} {t.currency}
+                  {money(created.total)} {t.currency}
                 </span>
               </p>
               {created.paymentInfo.note && (
@@ -309,18 +310,18 @@ export function CheckoutModal() {
                 <span>
                   {tx({ ru: it.titleRu, tg: it.titleTg })} × {it.qty}
                 </span>
-                <span className="font-mono text-paper">{it.unitPrice * it.qty} {t.currency}</span>
+                <span className="font-mono text-paper">{money(it.unitPrice * it.qty)} {t.currency}</span>
               </div>
             ))}
             {created.discount > 0 && (
               <div className="flex justify-between text-gold">
                 <span>{t.cart.discount}</span>
-                <span className="font-mono">−{created.discount} {t.currency}</span>
+                <span className="font-mono">−{money(created.discount)} {t.currency}</span>
               </div>
             )}
             <div className="flex justify-between border-t border-line pt-2 text-base font-bold text-paper">
               <span>{t.cart.total}</span>
-              <span className="font-mono text-gold">{created.total} {t.currency}</span>
+              <span className="font-mono text-gold">{money(created.total)} {t.currency}</span>
             </div>
           </div>
 
@@ -548,24 +549,24 @@ export function CheckoutModal() {
                     <span>
                       {tx(product.title)} × {item.qty}
                     </span>
-                    <span className="font-mono">{product.price * item.qty} {t.currency}</span>
+                    <span className="font-mono">{money(product.price * item.qty)} {t.currency}</span>
                   </div>
                 ) : null,
               )}
               <div className="flex justify-between border-t border-line pt-2 text-xs text-ash">
                 <span>{t.cart.subtotal}</span>
-                <span className="font-mono">{subtotal} {t.currency}</span>
+                <span className="font-mono">{money(subtotal)} {t.currency}</span>
               </div>
               {discount > 0 && (
                 <div className="flex justify-between text-xs text-gold">
                   <span>{t.cart.discount}</span>
-                  <span className="font-mono">−{discount} {t.currency}</span>
+                  <span className="font-mono">−{money(discount)} {t.currency}</span>
                 </div>
               )}
               <div className="flex items-baseline justify-between pt-1 text-base font-bold text-paper">
                 <span>{t.cart.total}</span>
                 <span className="font-mono text-2xl text-gold">
-                  {total} <span className="text-xs font-normal text-ash">{t.currency}</span>
+                  {money(total)} <span className="text-xs font-normal text-ash">{t.currency}</span>
                 </span>
               </div>
             </div>

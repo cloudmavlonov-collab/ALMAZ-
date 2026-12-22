@@ -23,20 +23,21 @@ export function computeTotals(
   lines: { price: number; qty: number }[],
   promoCode?: string | null,
 ) {
-  const subtotal = lines.reduce((sum, l) => sum + l.price * l.qty, 0);
+  const r2 = (n: number) => Math.round(n * 100) / 100;
+  const subtotal = r2(lines.reduce((sum, l) => sum + l.price * l.qty, 0));
   const rule = findPromo(promoCode);
   const discount = rule
     ? Math.min(
         subtotal,
         rule.maxDiscount !== undefined
-          ? Math.min(Math.floor((subtotal * rule.percent) / 100), rule.maxDiscount)
-          : Math.floor((subtotal * rule.percent) / 100),
+          ? Math.min(r2((subtotal * rule.percent) / 100), rule.maxDiscount)
+          : r2((subtotal * rule.percent) / 100),
       )
     : 0;
   return {
     subtotal,
     discount,
-    total: Math.max(0, subtotal - discount),
+    total: Math.max(0, r2(subtotal - discount)),
     promoCode: rule ? rule.code : null,
   };
 }

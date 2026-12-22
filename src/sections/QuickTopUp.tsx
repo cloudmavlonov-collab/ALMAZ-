@@ -1,4 +1,5 @@
 import { useRef, useState } from "react";
+import { money } from "@/lib/money";
 import { ArrowRight, CheckCircle2, ChevronDown, CreditCard, HelpCircle, Zap } from "lucide-react";
 import { PRODUCTS } from "@contracts/catalog";
 import { useShop } from "@/context/ShopContext";
@@ -19,7 +20,7 @@ export function QuickTopUp() {
     setPrefillRegion,
     lang,
   } = useShop();
-  const [selectedId, setSelectedId] = useState("d341");
+  const [selectedId, setSelectedId] = useState("d310");
   const [showHelp, setShowHelp] = useState(false);
   const [idError, setIdError] = useState("");
   const inputRef = useRef<HTMLInputElement>(null);
@@ -181,7 +182,7 @@ export function QuickTopUp() {
                         </span>
                       </span>
                       <span className="shrink-0 font-mono text-lg font-bold text-gold">
-                        {pack.price}
+                        {money(pack.price)}
                         <span className="ml-1 text-xs font-medium text-ash">{t.currency}</span>
                       </span>
                     </button>
@@ -225,7 +226,7 @@ export function QuickTopUp() {
                   {selected.oldPrice && (
                     <span className="mr-2 text-sm text-ash line-through">{selected.oldPrice}</span>
                   )}
-                  <span className="text-2xl font-bold text-gold">{selected.price}</span>{" "}
+                  <span className="text-2xl font-bold text-gold">{money(selected.price)}</span>{" "}
                   <span className="text-sm text-paper">{t.currency}</span>
                 </span>
               </div>

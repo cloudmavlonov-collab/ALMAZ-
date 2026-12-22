@@ -15,9 +15,9 @@ export async function ensureTables(): Promise<void> {
       contact VARCHAR(160) NOT NULL,
       payment_method VARCHAR(24) NOT NULL,
       promo_code VARCHAR(32),
-      subtotal INT NOT NULL,
-      discount INT NOT NULL DEFAULT 0,
-      total INT NOT NULL,
+      subtotal DECIMAL(10,2) NOT NULL,
+      discount DECIMAL(10,2) NOT NULL DEFAULT 0,
+      total DECIMAL(10,2) NOT NULL,
       currency VARCHAR(8) NOT NULL DEFAULT 'TJS',
       status ENUM('new','awaiting_payment','processing','completed','cancelled') NOT NULL DEFAULT 'new',
       comment VARCHAR(600),
@@ -35,7 +35,7 @@ export async function ensureTables(): Promise<void> {
       product_id VARCHAR(64) NOT NULL,
       title_ru VARCHAR(200) NOT NULL,
       title_tg VARCHAR(200) NOT NULL,
-      unit_price INT NOT NULL,
+      unit_price DECIMAL(10,2) NOT NULL,
       qty INT NOT NULL,
       KEY order_items_order_idx (order_id)
     )
@@ -79,6 +79,10 @@ export async function ensureTables(): Promise<void> {
   if (Number(pw?.[0]?.c ?? 0) === 0) {
     await db.execute(sql`ALTER TABLE users ADD COLUMN password_hash VARCHAR(255) NULL`);
   }
+
+  // Prices now carry diram (8.95), so older INT columns are widened. Safe to repeat.
+  await db.execute(sql`ALTER TABLE orders MODIFY subtotal DECIMAL(10,2) NOT NULL, MODIFY discount DECIMAL(10,2) NOT NULL DEFAULT 0, MODIFY total DECIMAL(10,2) NOT NULL`);
+  await db.execute(sql`ALTER TABLE order_items MODIFY unit_price DECIMAL(10,2) NOT NULL`);
 
   // Older databases were created before orders.user_id existed.
   const [rows] = (await db.execute(sql`

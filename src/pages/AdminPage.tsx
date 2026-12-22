@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState, type FormEvent } from "react";
+import { money } from "@/lib/money";
 import { Link } from "react-router";
 import {
   ArrowLeft,
@@ -239,7 +240,7 @@ export function AdminPage() {
                 { label: t.admin.statTotal, value: stats?.total ?? 0, gold: false },
                 { label: t.admin.statNew, value: stats?.newCount ?? 0, gold: true },
                 { label: t.admin.statActive, value: stats?.activeCount ?? 0, gold: false },
-                { label: t.admin.statRevenue, value: `${stats?.revenue ?? 0} ${t.currency}`, gold: true },
+                { label: t.admin.statRevenue, value: `${money(stats?.revenue ?? 0)} ${t.currency}`, gold: true },
               ].map((card) => (
                 <div key={card.label} className="border border-line bg-coal p-4 sm:p-5">
                   <p className="text-xs text-ash">{card.label}</p>
@@ -360,20 +361,20 @@ export function AdminPage() {
                                 {tx({ ru: it.titleRu, tg: it.titleTg })} × {it.qty}
                               </span>
                               <span className="font-mono text-paper">
-                                {it.unitPrice * it.qty} {t.currency}
+                                {money(it.unitPrice * it.qty)} {t.currency}
                               </span>
                             </li>
                           ))}
                         </ul>
                         {order.discount > 0 && (
                           <p className="mt-2 text-xs text-gold">
-                            {t.admin.discount} ({order.promoCode}): −{order.discount} {t.currency}
+                            {t.admin.discount} ({order.promoCode}): −{money(order.discount)} {t.currency}
                           </p>
                         )}
                         <p className="mt-2 border-t border-line pt-2 text-sm font-bold">
                           {t.admin.total}:{" "}
                           <span className="font-mono text-xl text-gold">
-                            {order.total} {t.currency}
+                            {money(order.total)} {t.currency}
                           </span>
                         </p>
                       </div>

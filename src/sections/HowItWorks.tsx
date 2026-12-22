@@ -4,7 +4,7 @@ import { useShop } from "@/context/ShopContext";
 export function HowItWorks() {
   const { t, setTrackOpen, setCatalogCategory } = useShop();
 
-  const goCatalogCategory = (cat: "accounts" | "passes") => {
+  const goCatalogCategory = (cat: "vouchers" | "levelup") => {
     setCatalogCategory(cat);
     document.getElementById("shop")?.scrollIntoView({ behavior: "smooth" });
   };
@@ -92,7 +92,7 @@ export function HowItWorks() {
           <div className="grid gap-4 md:grid-cols-12">
             <button
               type="button"
-              onClick={() => goCatalogCategory("accounts")}
+              onClick={() => goCatalogCategory("vouchers")}
               className="group relative min-h-64 cursor-pointer overflow-hidden border border-line text-left md:col-span-7 md:min-h-80"
             >
               <img
@@ -121,7 +121,7 @@ export function HowItWorks() {
 
             <button
               type="button"
-              onClick={() => goCatalogCategory("passes")}
+              onClick={() => goCatalogCategory("levelup")}
               className="group relative min-h-64 cursor-pointer overflow-hidden border border-line text-left md:col-span-5 md:min-h-80"
             >
               <img

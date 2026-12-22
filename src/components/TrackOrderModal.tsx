@@ -1,4 +1,5 @@
 import { useEffect, useState, type FormEvent } from "react";
+import { money } from "@/lib/money";
 import { Check, Copy, Loader2, PackageSearch, XCircle } from "lucide-react";
 import { ORDER_STATUS_LABELS, PAYMENT_METHODS, type OrderStatus } from "@contracts/catalog";
 import { Modal } from "@/components/ui/Modal";
@@ -186,7 +187,7 @@ export function TrackOrderModal() {
                 <p className="mt-2 text-sm text-paper">
                   <span className="text-ash">{t.checkout.payAmount}: </span>
                   <span className="font-mono text-lg font-bold text-gold">
-                    {order.total} {t.currency}
+                    {money(order.total)} {t.currency}
                   </span>
                 </p>
                 {order.paymentInfo.note && (
@@ -204,7 +205,7 @@ export function TrackOrderModal() {
                   <span className="text-paper/90">
                     {tx({ ru: it.titleRu, tg: it.titleTg })} × {it.qty}
                   </span>
-                  <span className="font-mono text-paper">{it.unitPrice * it.qty} {t.currency}</span>
+                  <span className="font-mono text-paper">{money(it.unitPrice * it.qty)} {t.currency}</span>
                 </div>
               ))}
             </div>
@@ -222,7 +223,7 @@ export function TrackOrderModal() {
                 </span>
               </p>
               <p className="sm:col-span-2 pt-1 text-sm font-bold text-paper">
-                {t.track.total}: <span className="font-mono text-xl text-gold">{order.total} {t.currency}</span>
+                {t.track.total}: <span className="font-mono text-xl text-gold">{money(order.total)} {t.currency}</span>
               </p>
             </div>
           </div>

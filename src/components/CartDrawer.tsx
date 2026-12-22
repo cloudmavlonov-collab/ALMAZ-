@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { money } from "@/lib/money";
 import { Loader2, Minus, Plus, ShoppingBag, Tag, Trash2, X } from "lucide-react";
 import { getProduct } from "@contracts/catalog";
 import { Drawer } from "@/components/ui/Modal";
@@ -110,7 +111,7 @@ export function CartDrawer() {
                       </button>
                     </div>
                     <p className="font-mono text-xs text-ash">
-                      {product.price} {t.currency}
+                      {money(product.price)} {t.currency}
                     </p>
                     <div className="mt-2 flex items-center justify-between gap-2">
                       <div className="flex items-center border border-line bg-obsidian">
@@ -133,7 +134,7 @@ export function CartDrawer() {
                         </button>
                       </div>
                       <span className="font-mono text-base font-bold text-gold">
-                        {product.price * item.qty} {t.currency}
+                        {money(product.price * item.qty)} {t.currency}
                       </span>
                     </div>
                   </div>
@@ -206,19 +207,19 @@ export function CartDrawer() {
               <div className="flex justify-between text-ash">
                 <span>{t.cart.subtotal}</span>
                 <span className="font-mono text-paper">
-                  {subtotal} {t.currency}
+                  {money(subtotal)} {t.currency}
                 </span>
               </div>
               {discount > 0 && (
                 <div className="flex justify-between text-gold">
                   <span>{t.cart.discount}</span>
-                  <span className="font-mono">−{discount} {t.currency}</span>
+                  <span className="font-mono">−{money(discount)} {t.currency}</span>
                 </div>
               )}
               <div className="flex items-baseline justify-between pt-1 text-base font-bold text-paper">
                 <span>{t.cart.total}</span>
                 <span className="font-mono text-2xl text-gold">
-                  {total} <span className="text-xs font-medium text-ash">{t.currency}</span>
+                  {money(total)} <span className="text-xs font-medium text-ash">{t.currency}</span>
                 </span>
               </div>
             </div>

@@ -60,7 +60,7 @@ export const adminRouter = createRouter({
         completedCount: rows.filter((o) => o.status === "completed").length,
         revenue: rows
           .filter((o) => o.status !== "cancelled")
-          .reduce((sum, o) => sum + o.total, 0),
+          .reduce((sum, o) => Math.round((sum + o.total) * 100) / 100, 0),
       };
       return { orders: withCustomer, stats };
     }),

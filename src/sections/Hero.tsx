@@ -39,7 +39,7 @@ export function Hero() {
     if (index === 0) {
       scrollToId("topup");
     } else if (index === 1) {
-      addToCart("d341", 1, { openCart: true });
+      addToCart("d310", 1, { openCart: true });
     } else {
       void applyPromo("ALMAZ10").then(() => {
         setCatalogCategory("all");
