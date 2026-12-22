@@ -56,6 +56,21 @@ export function AdminPage() {
     },
   );
 
+  const supplier = trpc.admin.supplierStatus.useQuery(
+    { passcode },
+    { enabled: Boolean(passcode), retry: false },
+  );
+  const autoDeliver = trpc.admin.autoDeliver.useMutation({
+    onSuccess: (r) => {
+      void utils.admin.listOrders.invalidate();
+      pushToast(r.ok ? "⚡ Алмос фиристода шуд / Алмазы отправлены" : `⚠ ${r.error}`);
+    },
+    onError: (e) => {
+      void utils.admin.listOrders.invalidate();
+      pushToast(`⚠ ${e.message}`);
+    },
+  });
+
   const updateStatus = trpc.admin.updateStatus.useMutation({
     onSuccess: () => {
       void utils.admin.listOrders.invalidate();
@@ -320,6 +335,27 @@ export function AdminPage() {
                       </div>
 
                       <div className="flex flex-wrap items-center gap-2">
+                        {supplier.data?.configured &&
+                          order.status !== "completed" &&
+                          order.status !== "cancelled" && (
+                            <button
+                              type="button"
+                              disabled={autoDeliver.isPending}
+                              onClick={() => {
+                                if (
+                                  window.confirm(
+                                    lang === "tg"
+                                      ? "Пардохт тасдиқ шудааст? Алмос фавран фиристода мешавад."
+                                      : "Оплата подтверждена? Алмазы будут отправлены сразу.",
+                                  )
+                                )
+                                  autoDeliver.mutate({ passcode, orderId: order.id });
+                              }}
+                              className="min-h-11 cursor-pointer bg-crimson px-4 text-xs font-bold text-paper hover:bg-crimson-dark disabled:opacity-50"
+                            >
+                              ⚡ {lang === "tg" ? "Автовыдача" : "Автовыдача"}
+                            </button>
+                          )}
                         <label htmlFor={`status-${order.id}`} className="sr-only">
                           {t.admin.updateStatus}
                         </label>

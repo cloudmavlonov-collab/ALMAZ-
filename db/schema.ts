@@ -58,6 +58,7 @@ export const orderItems = mysqlTable(
     titleTg: varchar("title_tg", { length: 200 }).notNull(),
     unitPrice: decimal("unit_price", { precision: 10, scale: 2, mode: "number" }).notNull(),
     qty: int("qty").notNull(),
+    delivered: int("delivered").notNull().default(0),
   },
   (table) => ({
     orderIdx: index("order_items_order_idx").on(table.orderId),

@@ -18,3 +18,7 @@ services:
         sync: false
       - key: GOOGLE_CLIENT_ID
         sync: false
+      - key: SUPPLIER_API_KEY
+        sync: false
+      - key: SUPPLIER_PRODUCT_MAP
+        sync: false

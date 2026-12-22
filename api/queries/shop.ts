@@ -1,4 +1,4 @@
-import { desc, eq, inArray } from "drizzle-orm";
+import { desc, eq, inArray, sql } from "drizzle-orm";
 import { getDb } from "./connection";
 import {
   orders,
@@ -84,6 +84,13 @@ export async function listAllOrders(): Promise<OrderWithItems[]> {
   const db = getDb();
   const rows = await db.select().from(orders).orderBy(desc(orders.createdAt), desc(orders.id)).limit(300);
   return attachItems(rows);
+}
+
+export async function addItemDelivered(itemId: number): Promise<void> {
+  await getDb()
+    .update(orderItems)
+    .set({ delivered: sql`${orderItems.delivered} + 1` })
+    .where(eq(orderItems.id, itemId));
 }
 
 export async function updateOrderStatusById(

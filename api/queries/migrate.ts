@@ -37,6 +37,7 @@ export async function ensureTables(): Promise<void> {
       title_tg VARCHAR(200) NOT NULL,
       unit_price DECIMAL(10,2) NOT NULL,
       qty INT NOT NULL,
+      delivered INT NOT NULL DEFAULT 0,
       KEY order_items_order_idx (order_id)
     )
   `);
@@ -83,6 +84,14 @@ export async function ensureTables(): Promise<void> {
   // Prices now carry diram (8.95), so older INT columns are widened. Safe to repeat.
   await db.execute(sql`ALTER TABLE orders MODIFY subtotal DECIMAL(10,2) NOT NULL, MODIFY discount DECIMAL(10,2) NOT NULL DEFAULT 0, MODIFY total DECIMAL(10,2) NOT NULL`);
   await db.execute(sql`ALTER TABLE order_items MODIFY unit_price DECIMAL(10,2) NOT NULL`);
+
+  const [dl] = (await db.execute(sql`
+    SELECT COUNT(*) AS c FROM information_schema.columns
+    WHERE table_schema = DATABASE() AND table_name = 'order_items' AND column_name = 'delivered'
+  `)) as unknown as [Array<{ c: number | string }>];
+  if (Number(dl?.[0]?.c ?? 0) === 0) {
+    await db.execute(sql`ALTER TABLE order_items ADD COLUMN delivered INT NOT NULL DEFAULT 0`);
+  }
 
   // Older databases were created before orders.user_id existed.
   const [rows] = (await db.execute(sql`

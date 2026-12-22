@@ -11,7 +11,9 @@ import {
   listAllOrders,
   updateOrderStatusById,
   findOrderByCode,
+  addItemDelivered,
 } from "./queries/shop";
+import { supplierConfigured, supplierProductId, supplierTopUp } from "./lib/supplier";
 
 const statusEnum = z.enum([
   "new",
@@ -31,7 +33,61 @@ function assertAdmin(passcode: string) {
   }
 }
 
+const delivering = new Set<number>();
+
 export const adminRouter = createRouter({
+  supplierStatus: publicQuery
+    .input(z.object({ passcode: z.string().min(1).max(120) }))
+    .query(({ input }) => {
+      assertAdmin(input.passcode);
+      return { configured: supplierConfigured() };
+    }),
+
+  autoDeliver: publicQuery
+    .input(z.object({ passcode: z.string().min(1).max(120), orderId: z.number().int().positive() }))
+    .mutation(async ({ input }) => {
+      assertAdmin(input.passcode);
+      if (!supplierConfigured()) {
+        throw new TRPCError({ code: "BAD_REQUEST", message: "SUPPLIER_OFF" });
+      }
+      if (delivering.has(input.orderId)) {
+        throw new TRPCError({ code: "CONFLICT", message: "DELIVERY_BUSY" });
+      }
+      delivering.add(input.orderId);
+      try {
+        const order = (await listAllOrders()).find((o) => o.id === input.orderId);
+        if (!order) throw new TRPCError({ code: "NOT_FOUND", message: "ORDER_NOT_FOUND" });
+        if (order.status === "completed" || order.status === "cancelled") {
+          throw new TRPCError({ code: "BAD_REQUEST", message: "ORDER_CLOSED" });
+        }
+        if (!order.playerId || !/^\d{6,12}$/.test(order.playerId)) {
+          throw new TRPCError({ code: "BAD_REQUEST", message: "NO_PLAYER_ID" });
+        }
+        for (const item of order.items) {
+          if (!supplierProductId(item.productId)) {
+            throw new TRPCError({ code: "BAD_REQUEST", message: `NO_MAPPING:${item.productId}` });
+          }
+        }
+        let sent = 0;
+        for (const item of order.items) {
+          const sid = supplierProductId(item.productId)!;
+          for (let n = item.delivered ?? 0; n < item.qty; n++) {
+            const r = await supplierTopUp(sid, order.playerId);
+            if (!r.ok) {
+              await updateOrderStatusById(order.id, "processing");
+              return { ok: false as const, sent, error: r.detail };
+            }
+            await addItemDelivered(item.id);
+            sent++;
+          }
+        }
+        await updateOrderStatusById(order.id, "completed");
+        return { ok: true as const, sent, error: "" };
+      } finally {
+        delivering.delete(input.orderId);
+      }
+    }),
+
   login: publicQuery
     .input(z.object({ passcode: z.string().min(1).max(120) }))
     .mutation(({ input }) => {
