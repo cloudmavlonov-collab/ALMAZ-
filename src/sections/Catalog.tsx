@@ -77,7 +77,7 @@ export function Catalog() {
             return (
               <article
                 key={p.id}
-                className="flex flex-col overflow-hidden rounded-2xl border border-line bg-coal transition-colors hover:border-[#6c5cff]/70"
+                className="flex flex-col overflow-hidden rounded-2xl border border-line bg-gradient-to-b from-[#161a33] to-coal shadow-lg transition-all hover:-translate-y-0.5 hover:border-cyan-400/60 hover:shadow-cyan-500/10"
               >
                 <button
                   type="button"
@@ -91,7 +91,7 @@ export function Catalog() {
                     width={200}
                     height={200}
                     loading="lazy"
-                    className="h-28 w-28 rounded-xl object-contain sm:h-32 sm:w-32"
+                    className="h-32 w-32 rounded-xl object-contain sm:h-36 sm:w-36"
                   />
                   {p.category === "diamonds" ? (
                     <>
@@ -110,7 +110,7 @@ export function Catalog() {
                       )}
                     </>
                   )}
-                  <span className="mt-2 font-mono text-xl font-bold text-cyan-400 sm:text-2xl">
+                  <span className="mt-2 whitespace-nowrap font-mono text-lg font-bold text-cyan-400 sm:text-2xl">
                     {money(p.price)} {t.currency}
                   </span>
                 </button>
