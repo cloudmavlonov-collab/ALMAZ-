@@ -3,6 +3,7 @@ import { Link, useLocation, useNavigate } from "react-router";
 import { Menu, PackageSearch, ShoppingBag, X } from "lucide-react";
 import { useShop } from "@/context/ShopContext";
 import { Logo } from "@/components/Brand";
+import { InstallAppButton } from "@/components/InstallAppButton";
 import { AccountButton } from "@/components/AccountButton";
 import { cn } from "@/lib/utils";
 
@@ -199,6 +200,7 @@ export function Header() {
             <PackageSearch className="h-5 w-5 text-gold" />
             {t.nav.track}
           </button>
+          <InstallAppButton />
           <button
             type="button"
             onClick={() => goAnchor("topup")}
