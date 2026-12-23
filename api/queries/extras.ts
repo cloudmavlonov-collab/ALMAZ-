@@ -1,6 +1,6 @@
-import { desc, eq, inArray } from "drizzle-orm";
+import { and, asc, desc, eq, gt, inArray, sql } from "drizzle-orm";
 import { getDb } from "./connection";
-import { paymentSettings, users, type PaymentSetting, type User } from "@db/schema";
+import { chatMessages, paymentSettings, users, type ChatMessage, type PaymentSetting, type User } from "@db/schema";
 
 export const PAYMENT_IDS = ["alif", "dc", "eskhata", "card"] as const;
 export type PaymentId = (typeof PAYMENT_IDS)[number];
@@ -128,4 +128,56 @@ export async function listUsers(): Promise<
     createdAt: u.createdAt,
     lastLoginAt: u.lastLoginAt,
   }));
+}
+
+export async function addChatMessage(userId: string, fromAdmin: boolean, text: string): Promise<void> {
+  await getDb().insert(chatMessages).values({
+    userId,
+    fromAdmin: fromAdmin ? 1 : 0,
+    text,
+    readByAdmin: fromAdmin ? 1 : 0,
+  });
+}
+
+export async function listChat(userId: string, afterId = 0): Promise<ChatMessage[]> {
+  return getDb()
+    .select()
+    .from(chatMessages)
+    .where(and(eq(chatMessages.userId, userId), gt(chatMessages.id, afterId)))
+    .orderBy(asc(chatMessages.id))
+    .limit(300);
+}
+
+export async function markChatRead(userId: string): Promise<void> {
+  await getDb()
+    .update(chatMessages)
+    .set({ readByAdmin: 1 })
+    .where(and(eq(chatMessages.userId, userId), eq(chatMessages.fromAdmin, 0)));
+}
+
+export async function listChatThreads(): Promise<
+  Array<{ userId: string; last: string; lastAt: Date; unread: number; fromAdmin: boolean }>
+> {
+  const db = getDb();
+  const lastIds = await db
+    .select({ userId: chatMessages.userId, lastId: sql<number>`MAX(${chatMessages.id})`, unread: sql<number>`SUM(CASE WHEN ${chatMessages.fromAdmin} = 0 AND ${chatMessages.readByAdmin} = 0 THEN 1 ELSE 0 END)` })
+    .from(chatMessages)
+    .groupBy(chatMessages.userId)
+    .orderBy(desc(sql`MAX(${chatMessages.id})`))
+    .limit(200);
+  if (lastIds.length === 0) return [];
+  const msgs = await db
+    .select()
+    .from(chatMessages)
+    .where(inArray(chatMessages.id, lastIds.map((l) => Number(l.lastId))));
+  return lastIds.map((l) => {
+    const m = msgs.find((x) => x.id === Number(l.lastId));
+    return {
+      userId: l.userId,
+      last: m?.text ?? "",
+      lastAt: m?.createdAt ?? new Date(),
+      unread: Number(l.unread ?? 0),
+      fromAdmin: m?.fromAdmin === 1,
+    };
+  });
 }

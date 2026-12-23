@@ -73,6 +73,18 @@ export async function ensureTables(): Promise<void> {
     )
   `);
 
+  await db.execute(sql`
+    CREATE TABLE IF NOT EXISTS chat_messages (
+      id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
+      user_id VARCHAR(64) NOT NULL,
+      from_admin INT NOT NULL DEFAULT 0,
+      text VARCHAR(1000) NOT NULL,
+      read_by_admin INT NOT NULL DEFAULT 0,
+      created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+      KEY chat_user_idx (user_id, id)
+    )
+  `);
+
   const [pw] = (await db.execute(sql`
     SELECT COUNT(*) AS c FROM information_schema.columns
     WHERE table_schema = DATABASE() AND table_name = 'users' AND column_name = 'password_hash'

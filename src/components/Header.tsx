@@ -1,13 +1,15 @@
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router";
-import { Menu, PackageSearch, ShoppingBag, X } from "lucide-react";
+import { Menu, MessageCircle, PackageSearch, ShoppingBag, X } from "lucide-react";
 import { useShop } from "@/context/ShopContext";
 import { Logo } from "@/components/Brand";
+import { SupportChat } from "@/components/SupportChat";
 import { InstallAppButton } from "@/components/InstallAppButton";
 import { AccountButton } from "@/components/AccountButton";
 import { cn } from "@/lib/utils";
 
 export function Header() {
+  const [chatOpen, setChatOpen] = useState(false);
   const {
     t,
     lang,
@@ -136,6 +138,16 @@ export function Header() {
 
           <button
             type="button"
+            onClick={() => setChatOpen(true)}
+            aria-label={lang === "tg" ? "Дастгирӣ · чат" : "Поддержка · чат"}
+            className="hidden h-11 cursor-pointer items-center gap-2 border border-emerald-500/60 bg-emerald-500/10 px-3 text-sm font-medium text-emerald-400 hover:bg-emerald-500/20 md:flex xl:px-4"
+          >
+            <MessageCircle className="h-4 w-4" />
+            <span className="hidden xl:inline">{lang === "tg" ? "Чат" : "Чат"}</span>
+          </button>
+
+          <button
+            type="button"
             onClick={() => {
               setMobileMenuOpen(false);
               setCartOpen(true);
@@ -165,6 +177,7 @@ export function Header() {
       </div>
 
     </header>
+    <SupportChat open={chatOpen} onClose={() => setChatOpen(false)} />
     {mobileMenuOpen && (
       <div
         role="dialog"
@@ -199,6 +212,17 @@ export function Header() {
           >
             <PackageSearch className="h-5 w-5 text-gold" />
             {t.nav.track}
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              setMobileMenuOpen(false);
+              setChatOpen(true);
+            }}
+            className="flex min-h-12 cursor-pointer items-center justify-center gap-2 border border-emerald-500/60 bg-emerald-500/10 px-4 font-semibold text-emerald-400"
+          >
+            <MessageCircle className="h-5 w-5" />
+            {lang === "tg" ? "Дастгирӣ · чат онлайн" : "Поддержка · онлайн-чат"}
           </button>
           <InstallAppButton />
           <button

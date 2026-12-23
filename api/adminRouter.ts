@@ -6,6 +6,10 @@ import {
   findUsersByIds,
   getPaymentInfos,
   listUsers,
+  addChatMessage,
+  listChat,
+  listChatThreads,
+  markChatRead,
   savePaymentInfo,
 } from "./queries/extras";
 import {
@@ -37,6 +41,45 @@ function assertAdmin(passcode: string) {
 const delivering = new Set<number>();
 
 export const adminRouter = createRouter({
+  chatThreads: publicQuery
+    .input(z.object({ passcode: z.string().min(1).max(120) }))
+    .query(async ({ input }) => {
+      assertAdmin(input.passcode);
+      const threads = await listChatThreads();
+      const people = await findUsersByIds(threads.map((t) => t.userId));
+      return threads.map((t) => {
+        const u = people.find((p) => p.id === t.userId);
+        return { ...t, name: u?.name ?? "", email: u?.email ?? t.userId };
+      });
+    }),
+
+  chatMessages: publicQuery
+    .input(z.object({ passcode: z.string().min(1).max(120), userId: z.string().min(1).max(64) }))
+    .query(async ({ input }) => {
+      assertAdmin(input.passcode);
+      await markChatRead(input.userId);
+      return (await listChat(input.userId, 0)).map((m) => ({
+        id: m.id,
+        fromAdmin: m.fromAdmin === 1,
+        text: m.text,
+        createdAt: m.createdAt,
+      }));
+    }),
+
+  chatReply: publicQuery
+    .input(
+      z.object({
+        passcode: z.string().min(1).max(120),
+        userId: z.string().min(1).max(64),
+        text: z.string().trim().min(1).max(1000),
+      }),
+    )
+    .mutation(async ({ input }) => {
+      assertAdmin(input.passcode);
+      await addChatMessage(input.userId, true, input.text);
+      return { ok: true as const };
+    }),
+
   listUsers: publicQuery
     .input(z.object({ passcode: z.string().min(1).max(120) }))
     .query(async ({ input }) => {

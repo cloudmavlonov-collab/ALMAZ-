@@ -97,5 +97,21 @@ export const users = mysqlTable("users", {
   lastLoginAt: timestamp("last_login_at").notNull().defaultNow(),
 });
 
+export const chatMessages = mysqlTable(
+  "chat_messages",
+  {
+    id: serial("id").primaryKey(),
+    userId: varchar("user_id", { length: 64 }).notNull(),
+    fromAdmin: int("from_admin").notNull().default(0),
+    text: varchar("text", { length: 1000 }).notNull(),
+    readByAdmin: int("read_by_admin").notNull().default(0),
+    createdAt: timestamp("created_at").notNull().defaultNow(),
+  },
+  (table) => ({
+    userIdx: index("chat_user_idx").on(table.userId, table.id),
+  }),
+);
+
+export type ChatMessage = typeof chatMessages.$inferSelect;
 export type PaymentSetting = typeof paymentSettings.$inferSelect;
 export type User = typeof users.$inferSelect;

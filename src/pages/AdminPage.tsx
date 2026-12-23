@@ -16,6 +16,7 @@ import {
   type OrderStatus,
 } from "@contracts/catalog";
 import { Logo } from "@/components/Brand";
+import { AdminChatPanel } from "@/components/AdminChatPanel";
 import { UsersPanel } from "@/components/UsersPanel";
 import { PaymentSettingsPanel } from "@/components/PaymentSettingsPanel";
 import { useShop } from "@/context/ShopContext";
@@ -249,6 +250,7 @@ export function AdminPage() {
             </div>
 
             <PaymentSettingsPanel passcode={passcode} />
+            <AdminChatPanel passcode={passcode} />
             <UsersPanel passcode={passcode} />
 
             {/* Stats */}
