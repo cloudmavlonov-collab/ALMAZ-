@@ -6,8 +6,8 @@ import { useAuth } from "@/hooks/useAuth";
 import { useShop } from "@/context/ShopContext";
 
 // Header button: opens Google sign-in, or the account card once signed in.
-export function AccountButton() {
-  const { t } = useShop();
+export function AccountButton({ onOrders }: { onOrders: () => void }) {
+  const { t, lang } = useShop();
   const { user, signOut } = useAuth();
   const [open, setOpen] = useState(false);
 
@@ -34,6 +34,17 @@ export function AccountButton() {
         description={user ? user.email : t.checkout.loginText}
       >
         {user ? (
+          <div className="space-y-3">
+          <button
+            type="button"
+            onClick={() => {
+              setOpen(false);
+              onOrders();
+            }}
+            className="flex min-h-12 w-full cursor-pointer items-center justify-center bg-crimson px-5 text-sm font-semibold text-paper hover:bg-crimson-dark"
+          >
+            {lang === "tg" ? "Фармоишҳои ман" : "Мои заказы"}
+          </button>
           <button
             type="button"
             onClick={async () => {
@@ -45,6 +56,7 @@ export function AccountButton() {
             <LogOut className="h-4 w-4" />
             {t.auth.signOut}
           </button>
+          </div>
         ) : (
           <div className="py-2">
             <GoogleButton onSignedIn={() => setOpen(false)} />

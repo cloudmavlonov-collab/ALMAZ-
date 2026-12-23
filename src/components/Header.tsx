@@ -7,10 +7,12 @@ import { ThemeToggle } from "@/components/ThemeToggle";
 import { SupportChat } from "@/components/SupportChat";
 import { InstallAppButton } from "@/components/InstallAppButton";
 import { AccountButton } from "@/components/AccountButton";
+import { MyOrdersModal } from "@/components/MyOrdersModal";
 import { cn } from "@/lib/utils";
 
 export function Header() {
   const [chatOpen, setChatOpen] = useState(false);
+  const [ordersOpen, setOrdersOpen] = useState(false);
   const {
     t,
     lang,
@@ -168,7 +170,7 @@ export function Header() {
             </span>
           </button>
 
-          <AccountButton />
+          <AccountButton onOrders={() => setOrdersOpen(true)} />
 
           <button
             type="button"
@@ -183,6 +185,7 @@ export function Header() {
       </div>
 
     </header>
+    <MyOrdersModal open={ordersOpen} onOpenChange={setOrdersOpen} />
     <SupportChat open={chatOpen} onClose={() => setChatOpen(false)} />
     {mobileMenuOpen && (
       <div
@@ -237,6 +240,17 @@ export function Header() {
           >
             <Star className="h-5 w-5" />
             {t.nav.reviews}
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              setMobileMenuOpen(false);
+              setOrdersOpen(true);
+            }}
+            className="flex min-h-12 cursor-pointer items-center justify-center gap-2 border border-line bg-coal px-4 font-semibold text-paper"
+          >
+            <ShoppingBag className="h-5 w-5 text-gold" />
+            {lang === "tg" ? "Фармоишҳои ман" : "Мои заказы"}
           </button>
           <ThemeToggle wide />
           <InstallAppButton />

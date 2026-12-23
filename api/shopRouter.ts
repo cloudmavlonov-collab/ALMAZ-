@@ -8,6 +8,7 @@ import {
   findOrderByCode,
   insertOrder,
   insertReview,
+  listOrdersByUser,
   listReviews,
   type NewOrderLine,
 } from "./queries/shop";
@@ -153,6 +154,13 @@ export const shopRouter = createRouter({
           : { account: "", holder: "", note: "" },
       };
     }),
+
+  myOrders: publicQuery.query(async ({ ctx }) => {
+    if (!ctx.user) {
+      throw new TRPCError({ code: "UNAUTHORIZED", message: "LOGIN_REQUIRED" });
+    }
+    return listOrdersByUser(ctx.user.id);
+  }),
 
   trackOrder: publicQuery
     .input(z.object({ code: z.string().min(4).max(24) }))

@@ -80,6 +80,16 @@ export async function findOrderByCode(code: string): Promise<OrderWithItems | nu
   return withItems[0] ?? null;
 }
 
+export async function listOrdersByUser(userId: string): Promise<OrderWithItems[]> {
+  const rows = await getDb()
+    .select()
+    .from(orders)
+    .where(eq(orders.userId, userId))
+    .orderBy(desc(orders.createdAt), desc(orders.id))
+    .limit(50);
+  return attachItems(rows);
+}
+
 export async function listAllOrders(): Promise<OrderWithItems[]> {
   const db = getDb();
   const rows = await db.select().from(orders).orderBy(desc(orders.createdAt), desc(orders.id)).limit(300);
