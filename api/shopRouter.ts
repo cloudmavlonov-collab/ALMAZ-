@@ -64,7 +64,6 @@ export const shopRouter = createRouter({
           .max(40),
         playerId: z.string().max(32).optional().nullable(),
         region: z.string().max(32).optional().nullable(),
-        contact: z.string().max(160),
         paymentMethod: z.enum(["alif", "dc", "eskhata", "card"]),
         promoCode: z.string().max(32).optional().nullable(),
         comment: z.string().max(600).optional().nullable(),
@@ -106,10 +105,8 @@ export const shopRouter = createRouter({
         if (!/^\d{6,12}$/.test(rawPlayerId)) badRequest("PLAYER_ID_INVALID");
       }
 
-      const contact = input.contact.trim();
-      if (contact.length < 4 || !/[\p{L}\d]{2,}/u.test(contact)) {
-        badRequest("CONTACT_INVALID");
-      }
+      // The checkout has no contact field: the signed-in account identifies the customer.
+      const contact = (ctx.user.email || ctx.user.name || `user ${ctx.user.id}`).slice(0, 160);
 
       const region = REGIONS.some((r) => r.code === input.region)
         ? (input.region as string)

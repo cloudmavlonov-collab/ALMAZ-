@@ -79,18 +79,16 @@ export function CheckoutModal() {
   const availableMethods = PAYMENT_METHODS.filter(
     (m) => !enabledMethods.data || enabledMethods.data.includes(m.id),
   );
-  const [contact, setContact] = useState("");
   const [payment, setPayment] = useState<PaymentMethodId>("alif");
   const [comment, setComment] = useState("");
   const [promoInput, setPromoInput] = useState(appliedPromo ?? "");
   const [promoMsg, setPromoMsg] = useState("");
-  const [errors, setErrors] = useState<{ playerId?: string; contact?: string; form?: string }>({});
+  const [errors, setErrors] = useState<{ playerId?: string; form?: string }>({});
   const [created, setCreated] = useState<CreatedOrder | null>(null);
   const [copiedCode, setCopiedCode] = useState(false);
   const [copiedPay, setCopiedPay] = useState(false);
 
   const playerInputRef = useRef<HTMLInputElement>(null);
-  const contactInputRef = useRef<HTMLInputElement>(null);
   const prevOpenRef = useRef(false);
 
   useEffect(() => {
@@ -145,19 +143,11 @@ export function CheckoutModal() {
       return;
     }
 
-    const cleanContact = contact.trim();
-    if (cleanContact.length < 4 || !/[\p{L}\d]{2,}/u.test(cleanContact)) {
-      setErrors({ contact: t.checkout.errors.CONTACT_INVALID });
-      contactInputRef.current?.focus();
-      return;
-    }
-
     try {
       const result = await createOrder.mutateAsync({
         items: cart.map((i) => ({ productId: i.productId, qty: i.qty })),
         playerId: cleanPlayerId || undefined,
         region: prefillRegion,
-        contact: cleanContact,
         paymentMethod: payment,
         promoCode: appliedPromo ?? undefined,
         comment: comment.trim() || undefined,
@@ -170,9 +160,6 @@ export function CheckoutModal() {
       if (msg === t.checkout.errors.PLAYER_ID_INVALID || msg === t.checkout.errors.PLAYER_ID_REQUIRED) {
         setErrors({ playerId: msg });
         playerInputRef.current?.focus();
-      } else if (msg === t.checkout.errors.CONTACT_INVALID) {
-        setErrors({ contact: msg });
-        contactInputRef.current?.focus();
       } else {
         setErrors({ form: msg });
       }
@@ -410,36 +397,6 @@ export function CheckoutModal() {
               </select>
               <p className="mt-2 text-xs text-ash">{t.checkout.playerIdHint}</p>
             </div>
-          </div>
-
-          <div>
-            <label htmlFor="checkout-contact" className="block text-xs font-semibold text-paper">
-              {t.checkout.contact} *
-            </label>
-            <input
-              ref={contactInputRef}
-              id="checkout-contact"
-              type="text"
-              value={contact}
-              onChange={(e) => {
-                setContact(e.target.value);
-                if (errors.contact) setErrors((prev) => ({ ...prev, contact: undefined }));
-              }}
-              maxLength={120}
-              placeholder={t.checkout.contactPlaceholder}
-              aria-invalid={Boolean(errors.contact)}
-              className={cn(
-                "mt-2 min-h-12 w-full border bg-obsidian px-3.5 text-sm text-paper placeholder:text-ash/45 focus:border-crimson focus:outline-none",
-                errors.contact ? "border-crimson" : "border-line",
-              )}
-            />
-            {errors.contact ? (
-              <p role="alert" className="mt-1.5 text-xs text-ember">
-                {errors.contact}
-              </p>
-            ) : (
-              <p className="mt-1.5 text-xs text-ash">{t.checkout.contactHint}</p>
-            )}
           </div>
 
           <div>
