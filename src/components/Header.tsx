@@ -3,6 +3,7 @@ import { Link, useLocation, useNavigate } from "react-router";
 import { Menu, MessageCircle, PackageSearch, ShoppingBag, X } from "lucide-react";
 import { useShop } from "@/context/ShopContext";
 import { Logo } from "@/components/Brand";
+import { ThemeToggle } from "@/components/ThemeToggle";
 import { SupportChat } from "@/components/SupportChat";
 import { InstallAppButton } from "@/components/InstallAppButton";
 import { AccountButton } from "@/components/AccountButton";
@@ -136,6 +137,7 @@ export function Header() {
             <span className="hidden xl:inline">{t.nav.track}</span>
           </button>
 
+          <ThemeToggle className="hidden md:flex" />
           <button
             type="button"
             onClick={() => setChatOpen(true)}
@@ -224,6 +226,7 @@ export function Header() {
             <MessageCircle className="h-5 w-5" />
             {lang === "tg" ? "Дастгирӣ · чат онлайн" : "Поддержка · онлайн-чат"}
           </button>
+          <ThemeToggle wide />
           <InstallAppButton />
           <button
             type="button"

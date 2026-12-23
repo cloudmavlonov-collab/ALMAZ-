@@ -77,7 +77,7 @@ export function Catalog() {
             return (
               <article
                 key={p.id}
-                className="flex flex-col overflow-hidden rounded-2xl border border-line bg-gradient-to-b from-[#161a33] to-coal shadow-lg transition-all hover:-translate-y-0.5 hover:border-cyan-400/60 hover:shadow-cyan-500/10"
+                className="flex flex-col overflow-hidden rounded-2xl border border-line bg-gradient-to-b from-iron to-coal shadow-lg transition-all hover:-translate-y-0.5 hover:border-cyan-400/60 hover:shadow-cyan-500/10"
               >
                 <button
                   type="button"

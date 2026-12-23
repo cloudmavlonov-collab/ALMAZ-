@@ -79,7 +79,7 @@ export function Hero() {
           }
           touchStartX.current = null;
         }}
-        className="relative isolate overflow-hidden pt-20"
+        className="theme-dark relative isolate overflow-hidden bg-obsidian pt-20 text-paper"
       >
         <div className="pointer-events-none absolute inset-0 -z-10">
           <img

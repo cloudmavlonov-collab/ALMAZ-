@@ -1,6 +1,7 @@
 import { useState, type FormEvent, type ReactNode } from "react";
 import { Loader2 } from "lucide-react";
 import { Link } from "react-router";
+import { ThemeToggle } from "@/components/ThemeToggle";
 import { Logo } from "@/components/Brand";
 import { GoogleButton } from "@/components/GoogleButton";
 import { useAuth } from "@/hooks/useAuth";
@@ -53,6 +54,8 @@ export function AuthGate({ children }: { children: ReactNode }) {
       <div className="w-full max-w-sm">
         <div className="mb-6 flex items-center justify-between">
           <Logo />
+          <div className="flex items-center gap-2">
+          <ThemeToggle />
           <div className="flex border border-line text-xs font-semibold">
             {(["ru", "tg"] as const).map((l) => (
               <button
@@ -67,6 +70,7 @@ export function AuthGate({ children }: { children: ReactNode }) {
                 {l}
               </button>
             ))}
+          </div>
           </div>
         </div>
 
