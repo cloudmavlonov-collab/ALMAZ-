@@ -16,6 +16,7 @@ import {
   type OrderStatus,
 } from "@contracts/catalog";
 import { Logo } from "@/components/Brand";
+import { UsersPanel } from "@/components/UsersPanel";
 import { PaymentSettingsPanel } from "@/components/PaymentSettingsPanel";
 import { useShop } from "@/context/ShopContext";
 import { trpc } from "@/providers/trpc";
@@ -248,6 +249,7 @@ export function AdminPage() {
             </div>
 
             <PaymentSettingsPanel passcode={passcode} />
+            <UsersPanel passcode={passcode} />
 
             {/* Stats */}
             <div className="mt-8 grid grid-cols-2 gap-3 lg:grid-cols-4">

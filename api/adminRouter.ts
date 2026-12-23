@@ -5,6 +5,7 @@ import {
   PAYMENT_IDS,
   findUsersByIds,
   getPaymentInfos,
+  listUsers,
   savePaymentInfo,
 } from "./queries/extras";
 import {
@@ -36,6 +37,16 @@ function assertAdmin(passcode: string) {
 const delivering = new Set<number>();
 
 export const adminRouter = createRouter({
+  listUsers: publicQuery
+    .input(z.object({ passcode: z.string().min(1).max(120) }))
+    .query(async ({ input }) => {
+      assertAdmin(input.passcode);
+      const [rows, orders] = await Promise.all([listUsers(), listAllOrders()]);
+      const counts = new Map<string, number>();
+      for (const o of orders) if (o.userId) counts.set(o.userId, (counts.get(o.userId) ?? 0) + 1);
+      return rows.map((u) => ({ ...u, orders: counts.get(u.id) ?? 0 }));
+    }),
+
   supplierStatus: publicQuery
     .input(z.object({ passcode: z.string().min(1).max(120) }))
     .query(({ input }) => {

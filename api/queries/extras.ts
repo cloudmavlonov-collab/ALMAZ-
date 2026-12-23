@@ -1,4 +1,4 @@
-import { eq, inArray } from "drizzle-orm";
+import { desc, eq, inArray } from "drizzle-orm";
 import { getDb } from "./connection";
 import { paymentSettings, users, type PaymentSetting, type User } from "@db/schema";
 
@@ -114,4 +114,18 @@ export async function createPasswordUser(input: {
 
 export async function touchUser(id: string): Promise<void> {
   await getDb().update(users).set({ lastLoginAt: new Date() }).where(eq(users.id, id));
+}
+
+export async function listUsers(): Promise<
+  Array<{ id: string; email: string; name: string; method: "google" | "password"; createdAt: Date; lastLoginAt: Date }>
+> {
+  const rows = await getDb().select().from(users).orderBy(desc(users.createdAt)).limit(1000);
+  return rows.map((u) => ({
+    id: u.id,
+    email: u.email,
+    name: u.name,
+    method: u.passwordHash ? "password" : "google",
+    createdAt: u.createdAt,
+    lastLoginAt: u.lastLoginAt,
+  }));
 }

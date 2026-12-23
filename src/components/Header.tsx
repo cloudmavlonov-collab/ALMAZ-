@@ -3,6 +3,7 @@ import { Link, useLocation, useNavigate } from "react-router";
 import { Menu, PackageSearch, ShoppingBag, X } from "lucide-react";
 import { useShop } from "@/context/ShopContext";
 import { Logo } from "@/components/Brand";
+import { GiveawayBanner } from "@/components/GiveawayBanner";
 import { InstallAppButton } from "@/components/InstallAppButton";
 import { AccountButton } from "@/components/AccountButton";
 import { cn } from "@/lib/utils";
@@ -91,6 +92,7 @@ export function Header() {
         </nav>
 
         <div className="flex min-w-0 items-center gap-1.5 sm:gap-2">
+          <GiveawayBanner compact />
           <div
             role="group"
             aria-label="Язык / Забон"
@@ -172,6 +174,7 @@ export function Header() {
         aria-label={t.nav.menu}
         className="fixed inset-x-0 bottom-0 top-20 z-10 flex flex-col overflow-y-auto border-t border-line bg-obsidian px-4 pb-[max(2rem,env(safe-area-inset-bottom))] pt-4 lg:hidden"
       >
+        <GiveawayBanner />
         <nav aria-label={t.nav.menu} className="flex flex-col divide-y divide-line">
           {links.map((link) => (
             <a
