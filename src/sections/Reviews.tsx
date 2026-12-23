@@ -1,4 +1,4 @@
-import { useMemo, useState, type FormEvent } from "react";
+import { useState, type FormEvent } from "react";
 import { MessageSquarePlus, Star } from "lucide-react";
 import { useShop } from "@/context/ShopContext";
 import { trpc } from "@/providers/trpc";
@@ -23,7 +23,8 @@ function Stars({ value, size = "h-4 w-4" }: { value: number; size?: string }) {
 export function Reviews() {
   const { t, lang } = useShop();
   const utils = trpc.useUtils();
-  const listQuery = trpc.shop.listReviews.useQuery(undefined, { retry: 1 });
+  const [limit, setLimit] = useState(20);
+  const listQuery = trpc.shop.listReviews.useQuery({ limit }, { retry: 1, placeholderData: (prev) => prev });
   const createMutation = trpc.shop.createReview.useMutation();
 
   const [author, setAuthor] = useState("");
@@ -32,11 +33,8 @@ export function Reviews() {
   const [error, setError] = useState("");
   const [success, setSuccess] = useState(false);
 
-  const average = useMemo(() => {
-    const rows = listQuery.data ?? [];
-    if (rows.length === 0) return 5;
-    return rows.reduce((sum, r) => sum + r.rating, 0) / rows.length;
-  }, [listQuery.data]);
+  const total = listQuery.data?.total ?? 0;
+  const average = listQuery.data?.average ?? 0;
 
   const onSubmit = async (e: FormEvent) => {
     e.preventDefault();
@@ -78,11 +76,11 @@ export function Reviews() {
             <p className="mt-3 max-w-xl text-base text-ash">{t.reviews.subtitle}</p>
           </div>
           <div className="flex items-center gap-3 border border-line bg-coal px-4 py-3">
-            <span className="font-display text-3xl font-bold text-gold">{average.toFixed(1)}</span>
+            <span className="font-display text-3xl font-bold text-gold">{total ? average.toFixed(1) : "—"}</span>
             <div>
               <Stars value={average} />
               <p className="mt-0.5 text-xs text-ash">
-                {t.reviews.outOf} · {listQuery.data?.length ?? 0} {t.reviews.basedOn}
+                {t.reviews.outOf} · {total} {t.reviews.basedOn}
               </p>
             </div>
           </div>
@@ -110,7 +108,7 @@ export function Reviews() {
                 </button>
               </div>
             ) : (
-              listQuery.data?.map((review) => (
+              listQuery.data?.items.map((review) => (
                 <article key={review.id} className="border border-line bg-coal p-5 transition-colors hover:border-ash/40 sm:p-6">
                   <div className="flex flex-wrap items-center justify-between gap-3">
                     <div className="flex items-center gap-3">
@@ -134,6 +132,15 @@ export function Reviews() {
                   </p>
                 </article>
               ))
+            )}
+            {listQuery.data && listQuery.data.items.length < total && limit < 2000 && (
+              <button
+                type="button"
+                onClick={() => setLimit((n) => Math.min(2000, n + 20))}
+                className="min-h-12 w-full cursor-pointer border border-line bg-coal text-sm font-semibold text-paper hover:border-crimson"
+              >
+                {lang === "tg" ? "Боз нишон диҳед" : "Показать ещё"}
+              </button>
             )}
           </div>
 

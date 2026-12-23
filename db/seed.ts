@@ -1,9 +1,9 @@
 import { listReviews } from "../api/queries/shop";
 
 async function seed() {
-  console.log("Seeding initial reviews...");
-  const rows = await listReviews();
-  console.log(`Reviews ready: ${rows.length}`);
+  console.log("Checking reviews...");
+  const rows = await listReviews(1);
+  console.log(`Reviews ready: ${rows.total}`);
   process.exit(0);
 }
 

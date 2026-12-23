@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router";
-import { Menu, MessageCircle, PackageSearch, ShoppingBag, X } from "lucide-react";
+import { Menu, MessageCircle, PackageSearch, ShoppingBag, Star, X } from "lucide-react";
 import { useShop } from "@/context/ShopContext";
 import { Logo } from "@/components/Brand";
 import { ThemeToggle } from "@/components/ThemeToggle";
@@ -45,6 +45,10 @@ export function Header() {
 
   const goAnchor = (id: string, category?: "all" | "diamonds") => {
     setMobileMenuOpen(false);
+    if (id === "reviews") {
+      navigate("/reviews");
+      return;
+    }
     if (category !== undefined) setCatalogCategory(category);
     if (location.pathname !== "/") {
       navigate("/");
@@ -225,6 +229,14 @@ export function Header() {
           >
             <MessageCircle className="h-5 w-5" />
             {lang === "tg" ? "Дастгирӣ · чат онлайн" : "Поддержка · онлайн-чат"}
+          </button>
+          <button
+            type="button"
+            onClick={() => goAnchor("reviews")}
+            className="flex min-h-12 cursor-pointer items-center justify-center gap-2 border border-gold/60 bg-gold/10 px-4 font-semibold text-gold"
+          >
+            <Star className="h-5 w-5" />
+            {t.nav.reviews}
           </button>
           <ThemeToggle wide />
           <InstallAppButton />

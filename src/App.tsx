@@ -18,6 +18,22 @@ import { NewYear } from "@/components/NewYear";
 import { AuthGate } from "@/components/AuthGate";
 import { PrivacyPage } from "@/pages/PrivacyPage";
 
+function ReviewsPage() {
+  return (
+    <div className="min-h-dvh bg-obsidian text-paper">
+      <Header />
+      <main className="pt-20">
+        <Reviews />
+      </main>
+      <Footer />
+      <CartDrawer />
+      <CheckoutModal />
+      <TrackOrderModal />
+      <SupportButtons />
+    </div>
+  );
+}
+
 function HomePage() {
   return (
     <div className="min-h-dvh bg-obsidian text-paper">
@@ -27,7 +43,6 @@ function HomePage() {
         <QuickTopUp />
         <Catalog />
         <HowItWorks />
-        <Reviews />
         <Faq />
       </main>
       <Footer />
@@ -54,6 +69,7 @@ export default function App() {
       <NewYear />
       <Routes>
       <Route path="/" element={<AuthGate><HomePage /></AuthGate>} />
+      <Route path="/reviews" element={<AuthGate><ReviewsPage /></AuthGate>} />
       <Route path="/admin" element={<AdminPage />} />
       <Route path="/privacy" element={<PrivacyPage />} />
       <Route path="*" element={<AuthGate><HomePage /></AuthGate>} />

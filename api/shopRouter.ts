@@ -171,9 +171,9 @@ export const shopRouter = createRouter({
       };
     }),
 
-  listReviews: publicQuery.query(async () => {
-    return listReviews();
-  }),
+  listReviews: publicQuery
+    .input(z.object({ limit: z.number().int().min(1).max(2000) }))
+    .query(async ({ input }) => listReviews(input.limit)),
 
   createReview: publicQuery
     .input(
@@ -184,7 +184,10 @@ export const shopRouter = createRouter({
         tag: z.string().max(80).optional().nullable(),
       }),
     )
-    .mutation(async ({ input }) => {
+    .mutation(async ({ input, ctx }) => {
+      if (!ctx.user) {
+        throw new TRPCError({ code: "UNAUTHORIZED", message: "LOGIN_REQUIRED" });
+      }
       return insertReview({
         author: input.author.slice(0, 80),
         rating: input.rating,

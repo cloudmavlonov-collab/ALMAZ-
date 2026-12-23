@@ -23,10 +23,10 @@ export function Footer() {
             </p>
             <ul className="mt-4 space-y-1 text-sm">
               {[
-                { href: "#topup", label: t.nav.topup },
-                { href: "#shop", label: t.nav.shop },
-                { href: "#how", label: t.nav.how },
-                { href: "#reviews", label: t.nav.reviews },
+                { href: "/#topup", label: t.nav.topup },
+                { href: "/#shop", label: t.nav.shop },
+                { href: "/#how", label: t.nav.how },
+                { href: "/reviews", label: t.nav.reviews },
               ].map((link) => (
                 <li key={link.href}>
                   <a

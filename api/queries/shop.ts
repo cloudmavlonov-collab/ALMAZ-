@@ -1,4 +1,4 @@
-import { desc, eq, inArray, sql } from "drizzle-orm";
+import { desc, eq, inArray, sql, notInArray } from "drizzle-orm";
 import { getDb } from "./connection";
 import {
   orders,
@@ -104,55 +104,25 @@ export async function updateOrderStatusById(
   return withItems[0] ?? null;
 }
 
-const DEFAULT_REVIEWS = [
-  {
-    author: "Sherali_99",
-    rating: 5,
-    text: "Заказал 341 алмаз через Alif Mobi. После оплаты пришли на ID буквально за 5 минут. Промокод ALMAZ10 реально работает.",
-    tag: "341 алмаз",
-  },
-  {
-    author: "Jaloliddin",
-    rating: 5,
-    text: "Боялся впервые покупать тут, но пароль не спрашивали — только ID. Booyah Pass активировали чисто, всё пришло.",
-    tag: "Booyah Pass",
-  },
-  {
-    author: "Rukhshona",
-    rating: 5,
-    text: "Покупала сет «Уличный стиль» в подарок другу. Менеджер помог с сервером, подарок пришёл без проблем.",
-    tag: "Сет «Уличный стиль»",
-  },
-  {
-    author: "Farhod_FF",
-    rating: 5,
-    text: "Взял подписку на 7 дней — алмазы упали сразу, потом ежедневные награды приходили. Удобно платить через Dushanbe City.",
-    tag: "Подписка на 7 дней",
-  },
+// Sample texts that earlier versions inserted into an empty table. No customer
+// wrote them, so they are never shown or counted.
+const SAMPLE_TEXTS = [
+  "Заказал 341 алмаз через Alif Mobi. После оплаты пришли на ID буквально за 5 минут. Промокод ALMAZ10 реально работает.",
+  "Боялся впервые покупать тут, но пароль не спрашивали — только ID. Booyah Pass активировали чисто, всё пришло.",
+  "Покупала сет «Уличный стиль» в подарок другу. Менеджер помог с сервером, подарок пришёл без проблем.",
+  "Взял подписку на 7 дней — алмазы упали сразу, потом ежедневные награды приходили. Удобно платить через Dushanbe City.",
 ];
 
-let seedPromise: Promise<void> | null = null;
+const realReview = notInArray(reviews.text, SAMPLE_TEXTS);
 
-async function seedReviewsOnce(): Promise<void> {
-  if (!seedPromise) {
-    seedPromise = (async () => {
-      const db = getDb();
-      const existing = await db.select({ id: reviews.id }).from(reviews).limit(1);
-      if (existing.length === 0) {
-        await db.insert(reviews).values(DEFAULT_REVIEWS);
-      }
-    })().catch((err) => {
-      seedPromise = null;
-      throw err;
-    });
-  }
-  return seedPromise;
-}
-
-export async function listReviews(): Promise<Review[]> {
-  await seedReviewsOnce();
+export async function listReviews(limit: number) {
   const db = getDb();
-  return db.select().from(reviews).orderBy(desc(reviews.id)).limit(24);
+  const items = await db.select().from(reviews).where(realReview).orderBy(desc(reviews.id)).limit(limit);
+  const [stats] = await db
+    .select({ total: sql<number>`count(*)`, average: sql<number>`coalesce(avg(${reviews.rating}), 0)` })
+    .from(reviews)
+    .where(realReview);
+  return { items, total: Number(stats.total), average: Number(stats.average) };
 }
 
 export async function insertReview(input: {
@@ -161,7 +131,6 @@ export async function insertReview(input: {
   text: string;
   tag?: string | null;
 }): Promise<Review> {
-  await seedReviewsOnce();
   const db = getDb();
   const inserted = await db.insert(reviews).values({
     author: input.author,
